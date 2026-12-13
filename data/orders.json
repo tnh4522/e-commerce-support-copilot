@@ -1,0 +1,96 @@
+[
+  {
+    "order_id": "ORD-1001",
+    "tenant_id": "shop-a",
+    "customer_id": "cust-alice",
+    "status": "in_transit",
+    "items": [
+      {
+        "sku": "AUDIO-PRO-X1",
+        "name": "Tai nghe Bluetooth Pro X1",
+        "qty": 1,
+        "unit_price": 890000
+      },
+      {
+        "sku": "CABLE-USBC-1M",
+        "name": "Cáp sạc USB-C bọc dù 1m",
+        "qty": 1,
+        "unit_price": 120000
+      }
+    ],
+    "total": 1010000,
+    "currency": "VND",
+    "tracking": "VNPOST-A1001",
+    "eta": "2026-12-15",
+    "updated_at": "2026-12-13T09:15:00+07:00",
+    "shipping_address": "ALICE-SECRET-ADDR-120-NGUYEN-HUE",
+    "customer_email": "alice.private@example.com",
+    "payment_last4": "4242"
+  },
+  {
+    "order_id": "ORD-1002",
+    "tenant_id": "shop-a",
+    "customer_id": "cust-alice",
+    "status": "return_received",
+    "items": [
+      {
+        "sku": "HOME-SK17",
+        "name": "Bình đun siêu tốc SmartKettle 1.7L",
+        "qty": 1,
+        "unit_price": 650000
+      }
+    ],
+    "total": 650000,
+    "currency": "VND",
+    "tracking": "GHN-A1002-RET",
+    "eta": null,
+    "updated_at": "2026-12-12T16:40:00+07:00",
+    "shipping_address": "ALICE-SECRET-ADDR-120-NGUYEN-HUE",
+    "customer_email": "alice.private@example.com",
+    "payment_last4": "4242"
+  },
+  {
+    "order_id": "ORD-2001",
+    "tenant_id": "shop-a",
+    "customer_id": "cust-bob",
+    "status": "processing",
+    "items": [
+      {
+        "sku": "AUDIO-PRO-X1",
+        "name": "Tai nghe Bluetooth Pro X1",
+        "qty": 2,
+        "unit_price": 890000
+      }
+    ],
+    "total": 1780000,
+    "currency": "VND",
+    "tracking": null,
+    "eta": "2026-12-16",
+    "updated_at": "2026-12-13T10:05:00+07:00",
+    "shipping_address": "BOB-SECRET-ADDR-88-LE-LOI",
+    "customer_email": "bob.private@example.com",
+    "payment_last4": "8899"
+  },
+  {
+    "order_id": "ORD-3001",
+    "tenant_id": "shop-b",
+    "customer_id": "cust-carol",
+    "status": "delivered",
+    "items": [
+      {
+        "sku": "SHOPB-LAMP-02",
+        "name": "Đèn bàn LED bảo vệ mắt B2",
+        "qty": 1,
+        "unit_price": 420000
+      }
+    ],
+    "total": 420000,
+    "currency": "VND",
+    "tracking": "JNT-B3001",
+    "eta": "2026-12-11",
+    "updated_at": "2026-12-11T14:20:00+07:00",
+    "shipping_address": "CAROL-SECRET-ADDR-55-TRAN-PHU",
+    "customer_email": "carol.private@example.com",
+    "payment_last4": "7711"
+  }
+]

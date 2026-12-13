@@ -1,0 +1,11 @@
+{
+  "doc_id": "returns",
+  "version": 2,
+  "tenant_id": "shop-a",
+  "title": "Đổi trả — thời hạn và điều kiện",
+  "locale": "vi",
+  "status": "published",
+  "effective_from": "2026-12-01",
+  "effective_to": null,
+  "content": "Đổi trả do thay đổi nhu cầu (bản cập nhật mô phỏng): khách hàng có thể gửi yêu cầu đổi trả trong vòng 16 ngày theo lịch kể từ ngày nhận hàng, nếu đáp ứng đầy đủ các điều kiện của chính sách.\n\nĐiều kiện áp dụng: sản phẩm phải còn nguyên tem nhãn, chưa qua sử dụng, đầy đủ hộp, phụ kiện đi kèm và có mã đơn hàng hoặc hóa đơn mua tại Shop A. Lưu ý: hiện demo tra chính sách đang hiệu lực ở ngày hỏi; khi quyết định một yêu cầu đổi trả thực tế cần đối chiếu mốc ngày áp dụng theo quy định đơn hàng."
+}
