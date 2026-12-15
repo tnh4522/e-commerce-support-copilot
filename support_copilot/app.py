@@ -2,14 +2,15 @@
 
 from __future__ import annotations
 
-from contextlib import asynccontextmanager
+from collections.abc import Iterator
+from contextlib import asynccontextmanager, closing
 from pathlib import Path
-import sqlite3
 
 from fastapi import Depends, FastAPI, Header, HTTPException
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
+from . import __version__
 from .config import DEMO_PRINCIPALS, Settings, resolve_principal
 from .db import connect_db, ensure_seeded
 from .embeddings import GeminiEmbeddingClient
@@ -35,38 +36,6 @@ from .service import (
 STATIC_DIR = Path(__file__).resolve().parent / "static"
 
 
-class _AppContainer:
-    def __init__(
-        self,
-        settings: Settings,
-        provider: DraftProvider | None,
-        embedding_client: GeminiEmbeddingClient | None,
-    ) -> None:
-        self.settings = settings
-        self.provider = provider
-        self.embedding_client = embedding_client
-        self.conn: sqlite3.Connection | None = None
-        self.service: SupportCopilotService | None = None
-
-    def get_service(self) -> SupportCopilotService:
-        if self.conn is None or self.service is None:
-            self.conn = connect_db(self.settings.db_path)
-            ensure_seeded(self.conn, self.settings.corpus_path, self.settings.orders_path)
-            self.service = SupportCopilotService(
-                conn=self.conn,
-                settings=self.settings,
-                provider=self.provider,
-                embedding_client=self.embedding_client,
-            )
-        return self.service
-
-    def close(self) -> None:
-        if self.conn is not None:
-            self.conn.close()
-            self.conn = None
-            self.service = None
-
-
 def create_app(
     settings: Settings | None = None,
     *,
@@ -75,28 +44,31 @@ def create_app(
 ) -> FastAPI:
     """Create a configured FastAPI application instance."""
     resolved_settings = settings or Settings.from_env()
-    container = _AppContainer(resolved_settings, provider, embedding_client)
 
     @asynccontextmanager
     async def lifespan(_: FastAPI):
-        container.get_service()
-        try:
-            yield
-        finally:
-            container.close()
+        with closing(connect_db(resolved_settings.db_path)) as conn:
+            ensure_seeded(conn, resolved_settings.corpus_path, resolved_settings.orders_path)
+        yield
 
     api = FastAPI(
         title="E-commerce Support Copilot",
-        version="0.1.0",
+        version=__version__,
         lifespan=lifespan,
     )
-    api.state.container = container
 
     if STATIC_DIR.exists():
         api.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 
-    def get_svc() -> SupportCopilotService:
-        return container.get_service()
+    def get_svc() -> Iterator[SupportCopilotService]:
+        # A transaction belongs to a connection. Never share it across HTTP requests.
+        with closing(connect_db(resolved_settings.db_path)) as conn:
+            yield SupportCopilotService(
+                conn=conn,
+                settings=resolved_settings,
+                provider=provider,
+                embedding_client=embedding_client,
+            )
 
     def get_principal(
         x_demo_context: str | None = Header(default="alice", alias="X-Demo-Context"),
@@ -153,7 +125,7 @@ def create_app(
                 status_code=404,
                 detail={
                     "error": "SOURCE_NOT_FOUND",
-                    "message": "Không tìm thấy đoạn nguồn còn hiệu lực trong phạm vi cửa hàng hiện tại.",
+                    "message": "No active source chunk was found in the current store scope.",
                 },
             )
         return chunk
@@ -171,7 +143,7 @@ def create_app(
                 detail={
                     "error": "ORDER_NOT_FOUND",
                     "message": res.error_message
-                    or "Không tìm thấy đơn hàng được phép xem trong ngữ cảnh hiện tại.",
+                    or "No accessible order was found in the current support context.",
                 },
             )
         return res.snapshot
@@ -253,6 +225,7 @@ def create_app(
                 principal=principal,
                 draft_id=draft_id,
                 expected_revision=body.expected_revision,
+                expected_text=body.expected_text,
             )
         except DraftNotFoundError as exc:
             raise HTTPException(

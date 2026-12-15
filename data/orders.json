@@ -7,13 +7,13 @@
     "items": [
       {
         "sku": "AUDIO-PRO-X1",
-        "name": "Tai nghe Bluetooth Pro X1",
+        "name": "Bluetooth Headphones Pro X1",
         "qty": 1,
         "unit_price": 890000
       },
       {
         "sku": "CABLE-USBC-1M",
-        "name": "Cáp sạc USB-C bọc dù 1m",
+        "name": "Braided USB-C Charging Cable 1m",
         "qty": 1,
         "unit_price": 120000
       }
@@ -35,7 +35,7 @@
     "items": [
       {
         "sku": "HOME-SK17",
-        "name": "Bình đun siêu tốc SmartKettle 1.7L",
+        "name": "SmartKettle 1.7L Electric Kettle",
         "qty": 1,
         "unit_price": 650000
       }
@@ -57,7 +57,7 @@
     "items": [
       {
         "sku": "AUDIO-PRO-X1",
-        "name": "Tai nghe Bluetooth Pro X1",
+        "name": "Bluetooth Headphones Pro X1",
         "qty": 2,
         "unit_price": 890000
       }
@@ -79,7 +79,7 @@
     "items": [
       {
         "sku": "SHOPB-LAMP-02",
-        "name": "Đèn bàn LED bảo vệ mắt B2",
+        "name": "Eye-Care LED Desk Lamp B2",
         "qty": 1,
         "unit_price": 420000
       }

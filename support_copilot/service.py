@@ -6,9 +6,11 @@ import json
 import sqlite3
 import uuid
 
+from .answering import order_facts, plan_answer, sentences, supported_values
 from .config import Settings
-from .db import utc_now_iso
+from .db import utc_now_iso, write_transaction
 from .embeddings import GeminiEmbeddingClient
+from .evidence import contains_directive, select_evidence
 from .kb import KnowledgeBase
 from .models import (
     AuditEvent,
@@ -21,7 +23,7 @@ from .models import (
     Principal,
 )
 from .orders import OrderRepository, resolve_order_routing
-from .providers import DraftProvider, ExtractiveProvider, GeminiProvider
+from .providers import REVIEW_REQUIRED, DraftProvider, ExtractiveProvider, GeminiProvider
 from .retrieval import Retriever
 
 
@@ -173,6 +175,7 @@ class SupportCopilotService:
         order_snapshot = (
             OrderSnapshot.model_validate(json.loads(order_json)) if order_json else None
         )
+        original_answer = json.loads(row["original_answer_json"])
         return DraftRecord(
             draft_id=row["draft_id"],
             tenant_id=row["tenant_id"],
@@ -187,7 +190,8 @@ class SupportCopilotService:
             requested_retrieval_mode=row["requested_retrieval_mode"],
             retrieval_mode=row["retrieval_mode"],
             retrieval_fallback_reason=row["retrieval_fallback_reason"],
-            original_answer=json.loads(row["original_answer_json"]),
+            original_answer=original_answer,
+            reason_code=original_answer.get("reason_code"),
             original_text=row["original_text"],
             current_text=row["current_text"],
             edited=bool(row["edited"]),
@@ -231,36 +235,45 @@ class SupportCopilotService:
         self,
         *,
         gen_out: GenerationOutput,
-        initial_kb_revision: int,
+        question: str,
         principal: Principal,
         chunks: list[ChunkRecord],
         order_snapshot: OrderSnapshot | None,
     ) -> GenerationOutput:
-        """Enforce post-generation citation validity, active source permission, and KB freshness."""
-        current_kb_rev = self.kb.get_revision()
-        if current_kb_rev != initial_kb_revision:
-            return gen_out.model_copy(
-                update={
-                    "status": "provider_error",
+        """Validate citation membership and permissions before the final locked revision check."""
+        # Valid citations alone do not make a generated instruction safe. Check
+        # clarifications and refusal messages as well as the final joined claims.
+        rendered = "\n\n".join(claim.text for claim in gen_out.claims)
+        if gen_out.status == "provider_error":
+            # Never turn a failed provider call into an approvable draft.
+            if contains_directive(gen_out.error_detail or "") or contains_directive(gen_out.message):
+                return gen_out.model_copy(update={
                     "claims": [],
-                    "message": "Kho kiến thức đã thay đổi trong khi tạo bản nháp. Các claim đã bị hủy, vui lòng tạo bản nháp mới.",
-                    "error_detail": f"KB_CHANGED_DURING_GENERATION ({initial_kb_revision} -> {current_kb_rev})",
-                }
-            )
-
+                    "message": "Error generating draft. Please try again.",
+                    "error_detail": "UNSAFE_PROVIDER_ERROR",
+                })
+            return gen_out
+        if any(contains_directive(text) for text in (gen_out.message, rendered, gen_out.error_detail or "")):
+            return gen_out.model_copy(update={
+                "status": "insufficient",
+                "claims": [],
+                "message": REVIEW_REQUIRED,
+                "error_detail": "UNSAFE_GENERATION",
+                "reason_code": "UNSAFE_EVIDENCE",
+            })
         if gen_out.status != "answered":
             return gen_out
 
-        allowed_ids = {c.chunk_id for c in chunks}
+        evidence = {c.chunk_id: c.text for c in chunks}
         if order_snapshot is not None:
-            allowed_ids.add(order_snapshot.source_id)
+            evidence[order_snapshot.source_id] = "\n".join(order_facts(question, order_snapshot))
 
         if not gen_out.claims:
             return gen_out.model_copy(
                 update={
                     "status": "provider_error",
                     "claims": [],
-                    "message": "Đầu ra 'answered' không chứa claim hợp lệ nào; đã chặn bản nháp.",
+                    "message": "The 'answered' output contained no valid claims; draft blocked.",
                     "error_detail": "EMPTY_CLAIMS_ON_ANSWERED",
                 }
             )
@@ -271,21 +284,43 @@ class SupportCopilotService:
             if not claim.text.strip() or not claim.source_ids:
                 rejected_ids.append("<empty>")
                 continue
-            bad = [sid for sid in claim.source_ids if sid not in allowed_ids]
+            bad = [sid for sid in claim.source_ids if sid not in evidence]
             if bad:
                 rejected_ids.extend(bad)
                 continue
-            valid_claims.append(claim)
+            # Only exact, complete sentences qualify as verbatim quotes.
+            # Preserve context (including negation) for model paraphrases.
+            excerpts = {
+                sid: claim.text if claim.text in sentences(evidence[sid]) else evidence[sid]
+                for sid in claim.source_ids
+            }
+            if not supported_values(claim.text, "\n".join(excerpts.values()), order_snapshot):
+                return gen_out.model_copy(update={
+                    "status": "provider_error",
+                    "claims": [],
+                    "message": "Numbers or estimated delivery dates did not match the cited source for this claim. Please try again.",
+                    "error_detail": "UNSUPPORTED_CLAIM_VALUE",
+                })
+            valid_claims.append(claim.model_copy(update={"excerpts": excerpts}))
 
         if rejected_ids or not valid_claims:
             return gen_out.model_copy(
                 update={
                     "status": "provider_error",
                     "claims": [],
-                    "message": "Phát hiện nguồn trích dẫn không thuộc tập cho phép; đã chặn claim và yêu cầu tạo lại bản nháp.",
-                    "error_detail": f"UNALLOWED_SOURCE_IDS: {rejected_ids}",
+                    "message": "Detected a citation source outside the allowed set; claims blocked and regeneration required.",
+                    "error_detail": "UNALLOWED_SOURCE_IDS",
                 }
             )
+
+        cited = {sid for claim in valid_claims for sid in claim.source_ids}
+        if cited != set(evidence):
+            return gen_out.model_copy(update={
+                "status": "provider_error",
+                "claims": [],
+                "message": "The draft did not cite all required sources. Please try again.",
+                "error_detail": "MISSING_REQUIRED_CITATIONS",
+            })
 
         still_active, missing_sid = self._verify_cited_chunks_still_active(
             claims=valid_claims,
@@ -297,7 +332,7 @@ class SupportCopilotService:
                 update={
                     "status": "provider_error",
                     "claims": [],
-                    "message": "Nguồn trích dẫn không còn hiệu lực hoặc quyền xem đã thay đổi. Vui lòng tạo bản nháp mới.",
+                    "message": "A cited source is no longer active or accessible. Please create a new draft.",
                     "error_detail": f"SOURCE_NO_LONGER_ACTIVE: {missing_sid}",
                 }
             )
@@ -319,7 +354,6 @@ class SupportCopilotService:
     ) -> DraftRecord:
         """Process a support query: route order, retrieve active KB, generate, verify, and save draft."""
         requested_mode = (retrieval_mode or self.settings.retrieval_mode or "lexical").strip().lower()
-        initial_kb_revision = self.kb.get_revision()
 
         action, target_order_id, clarify_msg = resolve_order_routing(
             question=question,
@@ -330,14 +364,17 @@ class SupportCopilotService:
         chunks: list[ChunkRecord] = []
         actual_retrieval_mode = "none"
         fallback_reason: str | None = None
+        gen_out: GenerationOutput | None = None
+        initial_kb_revision: int | None = None
 
         if action == "clarify":
             gen_out = GenerationOutput(
                 status="clarify",
                 claims=[],
-                message=clarify_msg or "Vui lòng làm rõ thông tin đơn hàng.",
+                message=clarify_msg or "Please clarify the order details.",
                 provider=self.settings.provider,
                 model="router-clarify",
+                reason_code="ORDER_ID_REQUIRED",
                 prompt_version="router-v1",
             )
         elif action == "lookup":
@@ -347,38 +384,19 @@ class SupportCopilotService:
                 gen_out = GenerationOutput(
                     status="denied",
                     claims=[],
-                    message=lookup.error_message or "Không tìm thấy đơn hàng được phép xem trong ngữ cảnh hiện tại.",
+                    message=lookup.error_message or "No accessible order was found in the current support context.",
                     provider=self.settings.provider,
                     model="router-acl",
+                    reason_code="ORDER_UNAVAILABLE",
                     prompt_version="router-v1",
                 )
             else:
                 order_snapshot = lookup.snapshot
-                outcome = self.retriever.retrieve(
-                    query=question,
-                    tenant_id=principal.tenant_id,
-                    business_date=self.settings.business_date,
-                    mode=requested_mode,
-                    top_k=self.settings.top_k,
-                )
-                chunks = outcome.chunks
-                actual_retrieval_mode = outcome.retrieval_mode
-                fallback_reason = outcome.fallback_reason
-                raw_out = self.provider.generate(
-                    question=question,
-                    principal=principal,
-                    chunks=chunks,
-                    order_snapshot=order_snapshot,
-                    business_date=self.settings.business_date,
-                )
-                gen_out = self._post_verify_generation(
-                    gen_out=raw_out,
-                    initial_kb_revision=initial_kb_revision,
-                    principal=principal,
-                    chunks=chunks,
-                    order_snapshot=order_snapshot,
-                )
-        else:
+
+        # Router-only results never use the KB. All other drafts share one
+        # retrieval/generation path, with no write lock during provider calls.
+        if gen_out is None:
+            initial_kb_revision = self.kb.get_revision()
             outcome = self.retriever.retrieve(
                 query=question,
                 tenant_id=principal.tenant_id,
@@ -386,37 +404,64 @@ class SupportCopilotService:
                 mode=requested_mode,
                 top_k=self.settings.top_k,
             )
-            chunks = outcome.chunks
+            # Keep all safe retrieval hits for auditing. Only the passages
+            # needed to answer may be sent to the provider or cited.
+            chunks = select_evidence(outcome.chunks)
             actual_retrieval_mode = outcome.retrieval_mode
             fallback_reason = outcome.fallback_reason
-            raw_out = self.provider.generate(
-                question=question,
-                principal=principal,
-                chunks=chunks,
-                order_snapshot=None,
-                business_date=self.settings.business_date,
-            )
-            gen_out = self._post_verify_generation(
-                gen_out=raw_out,
-                initial_kb_revision=initial_kb_revision,
-                principal=principal,
-                chunks=chunks,
-                order_snapshot=None,
-            )
+            unsafe = bool(outcome.chunks and not chunks)
+            plan = plan_answer(question, chunks, order_snapshot)
+            if unsafe or plan.reason_code:
+                gen_out = GenerationOutput(
+                    status="insufficient",
+                    message=REVIEW_REQUIRED if unsafe else plan.message,
+                    reason_code="UNSAFE_EVIDENCE" if unsafe else plan.reason_code,
+                    error_detail="UNSAFE_EVIDENCE" if unsafe else None,
+                    provider=self.settings.provider,
+                    model="router-evidence",
+                    prompt_version="router-v3",
+                )
+            else:
+                raw_out = self.provider.generate(
+                    question=question,
+                    principal=principal,
+                    chunks=plan.passages,
+                    order_snapshot=plan.order,
+                    business_date=self.settings.business_date,
+                )
+                gen_out = self._post_verify_generation(
+                    gen_out=raw_out,
+                    question=question,
+                    principal=principal,
+                    chunks=plan.passages,
+                    order_snapshot=plan.order,
+                )
 
-        now = utc_now_iso()
         draft_id = f"drf-{uuid.uuid4().hex[:12]}"
-        original_answer = {
-            "status": gen_out.status,
-            "claims": [c.model_dump(mode="json") for c in gen_out.claims],
-            "message": gen_out.message,
-            "error_detail": gen_out.error_detail,
-        }
-        original_text = gen_out.message
-        kb_rev_to_store = self.kb.get_revision()
-
-        self.conn.execute("BEGIN IMMEDIATE;")
-        try:
+        with write_transaction(self.conn):
+            now = utc_now_iso()
+            current_revision = self.kb.get_revision()
+            kb_rev_to_store = initial_kb_revision if initial_kb_revision is not None else current_revision
+            if kb_rev_to_store != current_revision:
+                # Keep the revision actually used. Never attach old claims to a new KB.
+                chunks = []
+                gen_out = gen_out.model_copy(
+                    update={
+                        "status": "provider_error",
+                        "claims": [],
+                        "message": "The knowledge base changed while generating this draft. Please create a new draft.",
+                        "error_detail": f"KB_CHANGED_DURING_GENERATION ({kb_rev_to_store} -> {current_revision})",
+                        "reason_code": "KB_CHANGED",
+                    }
+                )
+            original_text = gen_out.message
+            original_answer = {
+                "status": gen_out.status,
+                "claims": [c.model_dump(mode="json") for c in gen_out.claims],
+                "message": original_text,
+                "reason_code": gen_out.reason_code,
+                "error_detail": gen_out.error_detail,
+            }
             self.conn.execute(
                 """
                 INSERT INTO drafts (
@@ -448,7 +493,7 @@ class SupportCopilotService:
                     original_text,
                     0,
                     None,
-                    json.dumps([c.model_dump(mode="json") for c in gen_out.claims], ensure_ascii=False),
+                    json.dumps(original_answer["claims"], ensure_ascii=False),
                     json.dumps([s.model_dump(mode="json") for s in chunks], ensure_ascii=False),
                     json.dumps(order_snapshot.model_dump(mode="json"), ensure_ascii=False)
                     if order_snapshot
@@ -471,16 +516,13 @@ class SupportCopilotService:
                 after_text=original_text,
                 details={
                     "status": gen_out.status,
+                    "reason_code": gen_out.reason_code,
                     "retrieval_mode": actual_retrieval_mode,
                     "provider": gen_out.provider,
                     "model": gen_out.model,
                 },
                 created_at=now,
             )
-            self.conn.execute("COMMIT;")
-        except Exception:
-            self.conn.execute("ROLLBACK;")
-            raise
 
         return self.get_draft(principal=principal, draft_id=draft_id)
 
@@ -512,24 +554,25 @@ class SupportCopilotService:
         cleaned_text = edited_text.strip()
         cleaned_reason = reason.strip()
         if not cleaned_text:
-            raise ValidationError("Nội dung chỉnh sửa không được để trống.")
+            raise ValidationError("Edited text cannot be empty.")
         if not cleaned_reason:
-            raise ValidationError("Bắt buộc nhập lý do chỉnh sửa bản nháp.")
+            raise ValidationError("A review reason is required to edit a draft.")
+        if contains_directive(cleaned_text) or contains_directive(cleaned_reason):
+            raise ValidationError("Edited text or review reason contains suspicious directive language. Please review before saving.")
 
-        now = utc_now_iso()
-        self.conn.execute("BEGIN IMMEDIATE;")
-        try:
+        with write_transaction(self.conn):
+            now = utc_now_iso()
             row = self._load_draft_row(principal, draft_id)
             if row["workflow_state"] != "draft":
                 raise ConflictError(
                     "IMMUTABLE_AFTER_APPROVAL",
-                    "Không thể chỉnh sửa bản nháp sau khi đã duyệt hoặc đã chuyển xử lý.",
+                    "Cannot edit a draft after it has been approved or handed off.",
                 )
             current_rev = int(row["revision"])
             if expected_revision != current_rev:
                 raise ConflictError(
                     "REVISION_CONFLICT",
-                    f"Revision không khớp (kỳ vọng {expected_revision}, hiện tại {current_rev}).",
+                    f"Revision mismatch (expected {expected_revision}, current {current_rev}).",
                 )
 
             before_text = row["current_text"]
@@ -554,10 +597,6 @@ class SupportCopilotService:
                 after_text=cleaned_text,
                 created_at=now,
             )
-            self.conn.execute("COMMIT;")
-        except Exception:
-            self.conn.execute("ROLLBACK;")
-            raise
 
         return self.get_draft(principal=principal, draft_id=draft_id)
 
@@ -567,27 +606,32 @@ class SupportCopilotService:
         principal: Principal,
         draft_id: str,
         expected_revision: int,
+        expected_text: str | None = None,
     ) -> DraftRecord:
-        now = utc_now_iso()
-        self.conn.execute("BEGIN IMMEDIATE;")
-        try:
+        with write_transaction(self.conn):
+            now = utc_now_iso()
             row = self._load_draft_row(principal, draft_id)
             if row["workflow_state"] != "draft":
                 raise ConflictError(
                     "INVALID_STATE",
-                    f"Bản nháp đang ở trạng thái '{row['workflow_state']}', không thể duyệt lại.",
+                    f"Draft is in '{row['workflow_state']}' state and cannot be approved again.",
                 )
             if row["status"] == "provider_error":
                 raise ConflictError(
                     "INVALID_DRAFT_STATUS",
-                    "Không thể duyệt bản nháp đang ở trạng thái provider_error; vui lòng tạo lại bản nháp.",
+                    "Cannot approve a draft in provider_error status; please regenerate the draft.",
                 )
             current_rev = int(row["revision"])
             if expected_revision != current_rev:
                 raise ConflictError(
                     "REVISION_CONFLICT",
-                    f"Revision không khớp (kỳ vọng {expected_revision}, hiện tại {current_rev}).",
+                    f"Revision mismatch (expected {expected_revision}, current {current_rev}).",
                 )
+
+            if expected_text is not None and expected_text != row["current_text"]:
+                raise ConflictError("TEXT_MISMATCH", "Displayed text differs from the saved draft. Please compare before approving.")
+            if contains_directive(row["current_text"]):
+                raise ConflictError("UNSAFE_CONTENT", "Draft contains suspicious directive language. Please regenerate the draft.")
 
             # Hold short KB write lock across revision verification and state commit.
             current_kb_rev = self.kb.get_revision()
@@ -595,7 +639,7 @@ class SupportCopilotService:
             if current_kb_rev != draft_kb_rev:
                 raise ConflictError(
                     "KB_CHANGED",
-                    f"Kho kiến thức đã cập nhật (revision {draft_kb_rev} -> {current_kb_rev}). Vui lòng tạo bản nháp mới trước khi duyệt.",
+                    f"Knowledge base updated (revision {draft_kb_rev} -> {current_kb_rev}). Please create a new draft before approving.",
                 )
 
             claims = [Claim.model_validate(c) for c in json.loads(row["claims_json"])]
@@ -611,7 +655,7 @@ class SupportCopilotService:
             if not still_active:
                 raise ConflictError(
                     "KB_CHANGED",
-                    f"Nguồn trích dẫn ({missing_sid}) không còn hiệu lực. Vui lòng tạo bản nháp mới.",
+                    f"Cited source ({missing_sid}) is no longer active. Please create a new draft.",
                 )
 
             new_rev = current_rev + 1
@@ -633,10 +677,6 @@ class SupportCopilotService:
                 details={"edited": bool(row["edited"])},
                 created_at=now,
             )
-            self.conn.execute("COMMIT;")
-        except Exception:
-            self.conn.execute("ROLLBACK;")
-            raise
 
         return self.get_draft(principal=principal, draft_id=draft_id)
 
@@ -649,9 +689,8 @@ class SupportCopilotService:
         target_queue: str = "tier2-support",
         note: str | None = None,
     ) -> DraftRecord:
-        now = utc_now_iso()
-        self.conn.execute("BEGIN IMMEDIATE;")
-        try:
+        with write_transaction(self.conn):
+            now = utc_now_iso()
             row = self._load_draft_row(principal, draft_id)
 
             # Idempotent replay: return existing ticket even if client retried with stale revision.
@@ -660,20 +699,18 @@ class SupportCopilotService:
                 (draft_id,),
             ).fetchone()
             if existing_ticket is not None:
-                self.conn.execute("COMMIT;")
-                hydrated = self._hydrate_draft(row, ticket_replay=True)
-                return hydrated
+                return self._hydrate_draft(row, ticket_replay=True)
 
             if row["workflow_state"] != "approved":
                 raise ConflictError(
                     "MUST_APPROVE_FIRST",
-                    "Chỉ được tạo phiếu chuyển xử lý sau khi bản nháp đã được duyệt (approved).",
+                    "A handoff ticket can only be created after the draft has been approved.",
                 )
             current_rev = int(row["revision"])
             if expected_revision != current_rev:
                 raise ConflictError(
                     "REVISION_CONFLICT",
-                    f"Revision không khớp (kỳ vọng {expected_revision}, hiện tại {current_rev}).",
+                    f"Revision mismatch (expected {expected_revision}, current {current_rev}).",
                 )
 
             current_kb_rev = self.kb.get_revision()
@@ -681,7 +718,7 @@ class SupportCopilotService:
             if current_kb_rev != draft_kb_rev:
                 raise ConflictError(
                     "KB_CHANGED",
-                    f"Kho kiến thức đã cập nhật (revision {draft_kb_rev} -> {current_kb_rev}). Vui lòng tạo bản nháp mới.",
+                    f"Knowledge base updated (revision {draft_kb_rev} -> {current_kb_rev}). Please create a new draft.",
                 )
 
             claims = [Claim.model_validate(c) for c in json.loads(row["claims_json"])]
@@ -697,8 +734,13 @@ class SupportCopilotService:
             if not still_active:
                 raise ConflictError(
                     "KB_CHANGED",
-                    f"Nguồn trích dẫn ({missing_sid}) không còn hiệu lực. Vui lòng tạo bản nháp mới.",
+                    f"Cited source ({missing_sid}) is no longer active. Please create a new draft.",
                 )
+
+            if contains_directive(row["current_text"]):
+                raise ConflictError("UNSAFE_CONTENT", "Approved text requires review. Please create a new draft.")
+            if contains_directive(note or "") or contains_directive(target_queue):
+                raise ConflictError("UNSAFE_HANDOFF", "Please inspect the handoff note or target queue for suspicious directives.")
 
             ticket_id = f"TKT-{uuid.uuid4().hex[:10].upper()}"
             new_rev = current_rev + 1
@@ -742,9 +784,5 @@ class SupportCopilotService:
                 details={"ticket_id": ticket_id, "target_queue": target_queue.strip()},
                 created_at=now,
             )
-            self.conn.execute("COMMIT;")
-        except Exception:
-            self.conn.execute("ROLLBACK;")
-            raise
 
         return self.get_draft(principal=principal, draft_id=draft_id)

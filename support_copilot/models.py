@@ -28,7 +28,7 @@ class DocumentInput(BaseModel):
     version: int = Field(ge=1)
     tenant_id: str
     title: str
-    locale: str = "vi"
+    locale: str = "en"
     status: Literal["published", "draft", "deleted"] = "published"
     effective_from: str
     effective_to: str | None = None
@@ -65,6 +65,7 @@ class ChunkRecord(BaseModel):
     content_hash: str
     text: str
     score: float | None = None
+    is_excerpt: bool = False
 
 
 class RetrievalOutcome(BaseModel):
@@ -114,6 +115,8 @@ class Claim(BaseModel):
 
     text: str
     source_ids: list[str] = Field(min_length=1)
+    # Filled by the server from the exact passages supplied to the provider.
+    excerpts: dict[str, str] = Field(default_factory=dict)
 
 
 class GenerationOutput(BaseModel):
@@ -128,6 +131,7 @@ class GenerationOutput(BaseModel):
     usage: dict[str, Any] = Field(default_factory=dict)
     latency_ms: float = 0.0
     error_detail: str | None = None
+    reason_code: str | None = None
 
 
 class AuditEvent(BaseModel):
@@ -173,6 +177,7 @@ class DraftRecord(BaseModel):
     question: str
     requested_order_id: str | None = None
     status: GenerationStatus
+    reason_code: str | None = None
     workflow_state: WorkflowState
     revision: int
     kb_revision: int
@@ -224,6 +229,8 @@ class ApproveRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     expected_revision: int = Field(ge=1)
+    # Older API clients only send a revision. The editor also sends exactly what is visible.
+    expected_text: str | None = None
 
 
 class HandoffRequest(BaseModel):

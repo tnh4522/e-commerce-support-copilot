@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import contextlib
 import csv
+import io
 import json
 import shutil
 import tempfile
@@ -12,6 +14,7 @@ from unittest.mock import patch
 
 import httpx
 
+from support_copilot.config import DEFAULT_EVAL_PATH
 from support_copilot.embeddings import main as embeddings_main
 from support_copilot.evaluate import main as evaluate_main
 from support_copilot.manage_kb import main as manage_kb_main
@@ -68,6 +71,74 @@ class TestCLIEntrypoints(unittest.TestCase):
         self.assertEqual(len(rows), 36)
         self.assertEqual(rows[0]["relevance_0_2"], "")
         self.assertEqual(rows[0]["citation_entailment_0_2"], "")
+
+    def test_cli_rejects_frozen_output_paths_before_running(self) -> None:
+        # A future failure of the guard must not overwrite the real archive.
+        root = self.tmp_dir.resolve()
+        self.enterContext(patch("support_copilot.reporting.PROJECT_ROOT", root))
+        reports = root / "reports"
+        batch_args = ["--provider", "extractive", "--retrieval", "lexical", "--data-dir", str(root / "db")]
+        eval_args = ["--predictions", str(root / "unused.json")]
+        for main, args in (
+            (run_batch_main, [*batch_args, "--output", str(reports / "baseline-test.json")]),
+            (evaluate_main, [*eval_args, "--output", str(reports / "baseline-test-evaluation.json")]),
+            (evaluate_main, [*eval_args, "--output", str(reports / "baselines/v0.1.0.json")]),
+            (evaluate_main, [
+                *eval_args, "--output", str(root / "score.json"),
+                "--human-template", str(reports / "human-review-template.csv"),
+            ]),
+        ):
+            with self.subTest(args=args), contextlib.redirect_stderr(io.StringIO()) as errors:
+                with self.assertRaises(SystemExit) as exc:
+                    main(args)
+                self.assertEqual(exc.exception.code, 2)
+                self.assertIn("Frozen baseline", errors.getvalue())
+
+    def test_custom_dataset_provenance_and_mismatch(self) -> None:
+        path = self.tmp_dir / "custom.jsonl"
+        path.write_text(DEFAULT_EVAL_PATH.read_text(encoding="utf-8").splitlines()[0], encoding="utf-8")
+        predictions = self.tmp_dir / "custom.json"
+        score = self.tmp_dir / "score.json"
+        args = ["--eval-path", str(path), "--split", "all"]
+        with patch("support_copilot.reporting.subprocess.check_output", side_effect=FileNotFoundError):
+            run_batch_main([
+                *args, "--provider", "extractive", "--retrieval", "lexical",
+                "--data-dir", str(self.tmp_dir / "db"), "--output", str(predictions),
+            ])
+        metadata = json.loads(predictions.read_text(encoding="utf-8"))["metadata"]
+        self.assertIsNone(metadata["git_commit"])
+        self.assertTrue(metadata["dataset_version"].startswith("custom-"))
+        path.write_text(DEFAULT_EVAL_PATH.read_text(encoding="utf-8"), encoding="utf-8")
+        with contextlib.redirect_stderr(io.StringIO()) as errors, self.assertRaises(SystemExit):
+            evaluate_main([*args, "--predictions", str(predictions), "--output", str(score)])
+        self.assertIn("SHA-256", errors.getvalue())
+        self.assertFalse(score.exists())
+
+    def test_separate_labels_do_not_enter_inference_and_hash_mismatch_blocks_scoring(self) -> None:
+        path = self.tmp_dir / "independent.jsonl"
+        labels = path.with_suffix(".labels.jsonl")
+        path.write_text(json.dumps({
+            "id": "q1", "split": "holdout", "context_id": "alice", "question": "How many days for returns?",
+        }), encoding="utf-8")
+        gold = {
+            "id": "q1", "category": "direct_policy", "question_family": "secret_family",
+            "expected_status": "answered", "expected_doc_ids": ["returns"], "expected_versions": {"returns": 2},
+            "reason": "BLIND_LABEL",
+        }
+        labels.write_text(json.dumps(gold), encoding="utf-8")
+        pred, score = self.tmp_dir / "pred.json", self.tmp_dir / "score.json"
+        args = ["--eval-path", str(path), "--split", "all"]
+        run_batch_main([*args, "--provider", "extractive", "--retrieval", "lexical",
+                        "--output", str(pred), "--data-dir", str(self.tmp_dir / "db")])
+        text = pred.read_text(encoding="utf-8")
+        self.assertNotIn("BLIND_LABEL", text)
+        self.assertNotIn("secret_family", text)
+        self.assertIn("labels_sha256", json.loads(text)["metadata"])
+        labels.write_text(json.dumps({**gold, "reason": "changed"}), encoding="utf-8")
+        with contextlib.redirect_stderr(io.StringIO()) as errors, self.assertRaises(SystemExit):
+            evaluate_main([*args, "--predictions", str(pred), "--output", str(score)])
+        self.assertIn("labels SHA-256", errors.getvalue())
+        self.assertFalse(score.exists())
 
     def test_manage_kb_info_and_embeddings_cli_with_mock_http(self) -> None:
         data_dir = self.tmp_dir / "db_emb"

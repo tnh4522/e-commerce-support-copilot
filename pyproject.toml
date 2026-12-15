@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "support-copilot"
-version = "0.1.0"
+version = "0.2.0rc3"
 description = "E-commerce Support Copilot with versioned knowledge retrieval, scoped order lookup, human review, and evaluation."
 readme = "README.md"
 requires-python = ">=3.12"
@@ -17,3 +17,6 @@ dependencies = [
 
 [tool.setuptools.packages.find]
 include = ["support_copilot*"]
+
+[tool.setuptools.package-data]
+support_copilot = ["static/*.html", "static/*.css", "static/*.js"]

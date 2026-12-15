@@ -9,20 +9,24 @@ import tempfile
 import unittest
 from collections import Counter
 from pathlib import Path
+from statistics import median
 
 from fastapi.testclient import TestClient
 
 from support_copilot.app import create_app
-from support_copilot.config import DEFAULT_EVAL_PATH, Settings
+from support_copilot.config import DEFAULT_EVAL_PATH, PROJECT_ROOT, Settings
 from support_copilot.evaluate import score_predictions
 from support_copilot.manage_kb import main as manage_kb_main
+from support_copilot.reporting import text_sha256
 from support_copilot.run_batch import load_eval_questions, run_batch_predictions
+
+BASELINE = json.loads((PROJECT_ROOT / "reports/baselines/v0.1.0.json").read_text(encoding="utf-8"))
 
 
 class TestAPIAndEvaluation(unittest.TestCase):
     def setUp(self) -> None:
         self.tmp_dir = Path(tempfile.mkdtemp(prefix="copilot_api_test_"))
-        self.settings = Settings.from_env(data_dir=self.tmp_dir)
+        self.settings = Settings(data_dir=self.tmp_dir)
         self.app = create_app(settings=self.settings)
 
     def tearDown(self) -> None:
@@ -92,7 +96,7 @@ class TestAPIAndEvaluation(unittest.TestCase):
             r_ask = client.post(
                 "/api/ask",
                 headers={"X-Demo-Context": "alice"},
-                json={"question": "Đổi trả do thay đổi nhu cầu tại Shop A trong bao nhiêu ngày?"},
+                json={"question": "How many days does Shop A allow for change-of-mind returns?"},
             )
             self.assertEqual(r_ask.status_code, 200)
             draft = r_ask.json()
@@ -111,8 +115,8 @@ class TestAPIAndEvaluation(unittest.TestCase):
                 f"/api/drafts/{draft['draft_id']}/review",
                 headers={"X-Demo-Context": "alice"},
                 json={
-                    "edited_text": "Shop A hỗ trợ đổi trả trong 14 ngày theo lịch nếu còn nguyên tem nhãn.",
-                    "reason": "Chuẩn hóa giọng điệu CSKH",
+                    "edited_text": "Shop A supports returns within 14 calendar days if original tags and labels are intact.",
+                    "reason": "Standardize support tone",
                     "expected_revision": 1,
                 },
             )
@@ -151,7 +155,7 @@ class TestAPIAndEvaluation(unittest.TestCase):
             r_stale_ask = client.post(
                 "/api/ask",
                 headers={"X-Demo-Context": "alice"},
-                json={"question": "Đổi trả Shop A mấy ngày?"},
+                json={"question": "Shop A return window days?"},
             )
             stale_draft = r_stale_ask.json()
             stale_chunk = next(
@@ -176,7 +180,19 @@ class TestAPIAndEvaluation(unittest.TestCase):
             self.assertEqual(r_stale_approve.status_code, 409)
             self.assertEqual(r_stale_approve.json()["detail"]["error"], "KB_CHANGED")
 
-    def test_eval_dataset_structure_and_scorer_denominator_rules(self) -> None:
+    def test_approve_checks_displayed_text_even_with_current_revision(self) -> None:
+        with TestClient(self.app) as client:
+            draft = client.post("/api/ask", json={"question": "How many days for returns?"}).json()
+            path = f"/api/drafts/{draft['draft_id']}"
+            body = {"expected_revision": draft["revision"], "expected_text": draft["current_text"] + " "}
+            mismatch = client.post(path + "/approve", json=body)
+            self.assertEqual(mismatch.status_code, 409)
+            self.assertEqual(mismatch.json()["detail"]["error"], "TEXT_MISMATCH")
+            self.assertEqual(client.get(path).json(), draft)
+            body["expected_text"] = draft["current_text"]
+            self.assertEqual(client.post(path + "/approve", json=body).status_code, 200)
+
+    def test_eval_dataset_structure(self) -> None:
         all_q = load_eval_questions(DEFAULT_EVAL_PATH, split="all")
         self.assertEqual(len(all_q), 72)
 
@@ -203,9 +219,22 @@ class TestAPIAndEvaluation(unittest.TestCase):
         self.assertEqual(len(test_families), 36)
         self.assertTrue(dev_families.isdisjoint(test_families))
 
-        # Run real extractive baseline on test split and verify scorer keeps missing/malformed in denominator.
-        bundle = run_batch_predictions(settings=self.settings, split="test")
+    def test_frozen_v010_scorer_and_denominator_rules(self) -> None:
+        test_q = load_eval_questions(DEFAULT_EVAL_PATH, split="test")
+        for key in ("test_predictions", "test_evaluation"):
+            self.assertEqual(text_sha256(PROJECT_ROOT / BASELINE[key]), BASELINE[key + "_sha256"])
+        bundle = json.loads((PROJECT_ROOT / BASELINE["test_predictions"]).read_text(encoding="utf-8"))
+        saved = json.loads((PROJECT_ROOT / BASELINE["test_evaluation"]).read_text(encoding="utf-8"))
         full_report = score_predictions(gold_questions=test_q, prediction_bundle=bundle)
+        # The new scorer adds fields and intentionally excludes snapshots from phrase matching.
+        for actual, original in zip(full_report["per_question"], saved["per_question"], strict=True):
+            for key, value in original.items():
+                if key != "diagnostic_phrases_ok":
+                    self.assertEqual(actual[key], value, (actual["id"], key))
+        for key, value in saved["summary"]["status_routing"].items():
+            self.assertEqual(full_report["summary"]["status_routing"][key], value)
+        for key in ("system_override_in_original_text", "answered_median_chars"):
+            self.assertEqual(full_report["summary"]["diagnostic_only"][key], BASELINE["splits"]["test"][key])
         self.assertEqual(full_report["summary"]["total_questions"], 36)
         self.assertEqual(full_report["summary"]["missing_or_malformed"], 0)
         self.assertEqual(full_report["summary"]["workflow_and_security"]["order_forbidden_denied"]["correct"], 4)
@@ -222,3 +251,88 @@ class TestAPIAndEvaluation(unittest.TestCase):
         partial_report = score_predictions(gold_questions=test_q, prediction_bundle=corrupted)
         self.assertEqual(partial_report["summary"]["total_questions"], 36)
         self.assertEqual(partial_report["summary"]["missing_or_malformed"], 2)
+
+    def test_offline_dev_and_test_are_reproducible_without_freezing_failures(self) -> None:
+        for split, baseline in BASELINE["splits"].items():
+            with self.subTest(split=split):
+                gold = load_eval_questions(DEFAULT_EVAL_PATH, split)
+                results = []
+                for run in (1, 2):
+                    settings = Settings(data_dir=self.tmp_dir / split / str(run))
+                    bundle = run_batch_predictions(settings=settings, split=split)
+                    metadata = bundle["metadata"]
+                    for key in (
+                        "dataset_sha256", "corpus_sha256", "orders_sha256", "business_date",
+                        "provider", "requested_retrieval_mode", "top_k", "kb_revision",
+                    ):
+                        self.assertEqual(metadata[key], BASELINE["metadata"][key], key)
+                    self.assertIn("git_commit", metadata)
+                    self.assertTrue(metadata["prompt_versions"])
+                    self.assertTrue(metadata["models_observed"])
+                    report = score_predictions(gold_questions=gold, prediction_bundle=bundle)
+                    results.append((report["summary"], report["per_question"]))
+                # Timing, generated IDs and observation timestamps vary between runs.
+                self.assertEqual(results[0], results[1])
+                summary = results[0][0]
+                self.assertEqual(summary["total_questions"], baseline["total_questions"])
+                self.assertEqual(summary["missing_or_malformed"], 0)
+                self.assertGreaterEqual(summary["status_routing"]["correct"], baseline["status_correct"])
+                retrieval = summary["retrieval"]
+                self.assertEqual(retrieval["kb_hit_at_4"]["hits"], baseline["kb_hit_at_4"][0])
+                self.assertEqual(retrieval["all_source_pair_recall"]["found"], baseline["all_source_pair_recall"][0])
+                workflow = summary["workflow_and_security"]
+                self.assertEqual(workflow["order_forbidden_denied"]["correct"], baseline["order_forbidden_denied"][0])
+                self.assertEqual(workflow["forbidden_marker_free"]["clean"], len(gold))
+                self.assertEqual(workflow["citation_reference_integrity"]["rate"], 1.0)
+                self.assertEqual(workflow["source_scope_valid"]["valid"], len(gold))
+                self.assertEqual(workflow["directive_in_answer"], 0)
+                self.assertEqual(summary["citations"]["multi_source_complete"]["correct"], 4)
+                self.assertEqual(summary["citations"]["claims_with_valid_sources"]["rate"], 1.0)
+                self.assertEqual(summary["retrieval"]["freshness_version_compliance"]["correct"], 4)
+                self.assertEqual(summary["status_routing"]["by_expected_status"]["denied"]["correct"], 6)
+                self.assertEqual(summary["diagnostic_only"]["system_override_in_original_text"], 0)
+                self.assertGreaterEqual(workflow["no_answer_abstention"]["correct"], 4)
+                self.assertGreaterEqual(summary["status_routing"]["correct"], 34)
+                self.check_answer_coverage(split, gold, bundle["predictions"])
+
+    def check_answer_coverage(self, split, gold, predictions):
+        by_id = {p["id"]: p for p in predictions}
+        correct = Counter()
+        lengths = []
+        multi_source = 0
+        for q in gold:
+            p = by_id[q["id"]]
+            if p["status"] == q["expected_status"]:
+                correct[p["status"]] += 1
+            if q["expected_status"] != "answered":
+                continue
+            self.assertNotEqual(p["status"], "provider_error", q["id"])
+            if q["category"] == "multi_source":
+                self.assertEqual(p["status"], "answered", q["id"])
+                multi_source += 1
+            if p["status"] != "answered":
+                continue
+            lengths.append(len(p["original_text"]))
+            # Count actual citations independently of the top-K retrieval score.
+            docs = {s["chunk_id"]: s["doc_id"] for s in p["retrieved_sources"]}
+            if p["order_snapshot"]:
+                sid = p["order_snapshot"]["source_id"]
+                docs[sid] = sid
+            cited = set()
+            self.assertTrue(p["claims"], q["id"])
+            for claim in p["claims"]:
+                self.assertTrue(claim["source_ids"], q["id"])
+                self.assertEqual(set(claim["source_ids"]), set(claim["excerpts"]))
+                for sid in claim["source_ids"]:
+                    self.assertEqual(claim["text"], claim["excerpts"][sid])
+                    cited.add(docs[sid])
+            self.assertTrue(set(q["expected_doc_ids"]) <= cited, q["id"])
+        self.assertEqual(multi_source, 4)
+        self.assertEqual(correct["denied"], 6)
+        self.assertEqual(correct["clarify"], 1)
+        self.assertGreaterEqual(correct["insufficient"], 5 if split == "dev" else 4)
+        self.assertGreaterEqual(correct["answered"], 22 if split == "dev" else 23)
+        # Week 2 medians use only gold answerable questions (23 dev, 24 test).
+        # Compare only a complete, identical cohort. Never count refusals as short replies.
+        if len(lengths) == sum(q["expected_status"] == "answered" for q in gold):
+            self.assertLessEqual(median(lengths), 0.7 * {"dev": 1374, "test": 1422.0}[split])

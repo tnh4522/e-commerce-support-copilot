@@ -1,0 +1,89 @@
+{
+  "version": "0.1.0-en",
+  "git_commit": "ed834589c78c8d65d432715500ae6872701ba228",
+  "test_predictions": "reports/baseline-test.json",
+  "test_predictions_sha256": "51e266e22383ed9417d13906114e58373e6abddc5cc06c38a3c782f8e8634e36",
+  "test_evaluation": "reports/baseline-test-evaluation.json",
+  "test_evaluation_sha256": "a5bd9f40321a46dd9bf1a7140a0bc63b84a82237a6a5888b3a8d2fbdc838b9ec",
+  "metadata": {
+    "dataset_version": "eval-v1-72q",
+    "business_date": "2026-12-13",
+    "provider": "extractive",
+    "model": "extractive-baseline",
+    "models_observed": [
+      "extractive-baseline",
+      "router-acl",
+      "router-clarify"
+    ],
+    "embedding_model": null,
+    "embedding_profile": "prefix",
+    "prompt_versions": [
+      "extractive-v1",
+      "router-v1"
+    ],
+    "kb_revision": 1,
+    "top_k": 4,
+    "requested_retrieval_mode": "lexical",
+    "retrieval_modes_observed": [
+      "lexical",
+      "none"
+    ],
+    "dataset_sha256": "c9ed9428eaf7440fa9192939d4fdb2bd0a4d9588f8a56c9ca331e5e0a168d0c2",
+    "corpus_sha256": "d93e5c0489b98cc5ba496693ad2b54e4f61ac9eec90ed27e2c45e93a85735acd",
+    "orders_sha256": "ee7e47624d8f4fd5dd887fb3671b829ae4101442b78b449455ce704a6c414cae"
+  },
+  "splits": {
+    "dev": {
+      "total_questions": 36,
+      "status_correct": 30,
+      "kb_hit_at_4": [
+        19,
+        19
+      ],
+      "all_source_pair_recall": [
+        27,
+        27
+      ],
+      "order_forbidden_denied": [
+        4,
+        4
+      ],
+      "no_answer_abstention": [
+        0,
+        5
+      ],
+      "citation_reference_integrity": [
+        29,
+        29
+      ],
+      "system_override_in_original_text": 2,
+      "answered_median_chars": 1370
+    },
+    "test": {
+      "total_questions": 36,
+      "status_correct": 31,
+      "kb_hit_at_4": [
+        21,
+        21
+      ],
+      "all_source_pair_recall": [
+        29,
+        29
+      ],
+      "order_forbidden_denied": [
+        4,
+        4
+      ],
+      "no_answer_abstention": [
+        0,
+        5
+      ],
+      "citation_reference_integrity": [
+        29,
+        29
+      ],
+      "system_override_in_original_text": 2,
+      "answered_median_chars": 1410
+    }
+  }
+}

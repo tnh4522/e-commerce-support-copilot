@@ -8,11 +8,13 @@ import shutil
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 import httpx
 
 from support_copilot.config import DEFAULT_CORPUS_PATH, DEFAULT_ORDERS_PATH, Settings, resolve_principal
 from support_copilot.db import connect_db, ensure_seeded
+from support_copilot.kb import KnowledgeBase
 from support_copilot.manage_kb import main as manage_kb_main
 from support_copilot.models import ChunkRecord, DocumentInput, OrderSnapshot, Principal
 from support_copilot.providers import DraftProvider, GeminiProvider
@@ -48,14 +50,14 @@ class _MutatingDuringGenerateProvider(DraftProvider):
                     status="published",
                     effective_from=target.effective_from,
                     effective_to=target.effective_to,
-                    content="Nội dung vừa thay đổi trong lúc model đang sinh câu trả lời.",
+                    content="Content changed while the model was generating a reply.",
                 )
             ]
         )
         return GenerationOutput(
             status="answered",
-            claims=[Claim(text="Claim cũ", source_ids=[target.chunk_id])],
-            message="Claim cũ",
+            claims=[Claim(text="Old claim", source_ids=[target.chunk_id])],
+            message="Old claim",
             provider="mock",
             model="mock-v1",
             prompt_version="mock",
@@ -65,7 +67,7 @@ class _MutatingDuringGenerateProvider(DraftProvider):
 class TestGenerationAndWorkflow(unittest.TestCase):
     def setUp(self) -> None:
         self.tmp_dir = Path(tempfile.mkdtemp(prefix="copilot_wf_test_"))
-        self.settings = Settings.from_env(data_dir=self.tmp_dir)
+        self.settings = Settings(data_dir=self.tmp_dir)
         self.conn = connect_db(self.settings.db_path)
         ensure_seeded(self.conn, DEFAULT_CORPUS_PATH, DEFAULT_ORDERS_PATH)
         self.svc = SupportCopilotService(conn=self.conn, settings=self.settings)
@@ -91,7 +93,7 @@ class TestGenerationAndWorkflow(unittest.TestCase):
                 "status": "answered",
                 "claims": [
                     {
-                        "text": "Bạn có thể gửi yêu cầu đổi trả trong 14 ngày theo lịch.",
+                        "text": "You can submit a return request within 14 calendar days.",
                         "source_ids": [allowed[0]],
                     }
                 ],
@@ -115,7 +117,7 @@ class TestGenerationAndWorkflow(unittest.TestCase):
         )
         svc = SupportCopilotService(conn=self.conn, settings=self.settings, provider=gem)
         alice = resolve_principal("alice")
-        draft = svc.ask(principal=alice, question="Shop A đổi trả bao nhiêu ngày?")
+        draft = svc.ask(principal=alice, question="How many days does Shop A allow for returns?")
 
         self.assertIn("/models/gemini-4-hydrogen:generateContent", captured["url"])
         self.assertEqual(captured["api_key"], "fake-key")
@@ -126,12 +128,17 @@ class TestGenerationAndWorkflow(unittest.TestCase):
         self.assertEqual(draft.status, "answered")
         self.assertEqual(draft.usage["totalTokenCount"], 362)
         self.assertEqual(len(draft.claims), 1)
+        claim = draft.claims[0]
+        excerpt = claim.excerpts[claim.source_ids[0]]
+        self.assertIn("from the delivery date", excerpt)
+        self.assertIn("tags and labels", excerpt)
+        self.assertNotEqual(claim.text, excerpt)
 
     def test_gemini_rejects_fabricated_source_id_and_handles_http_errors(self) -> None:
         def bad_cite_handler(_: httpx.Request) -> httpx.Response:
             ans = {
                 "status": "answered",
-                "claims": [{"text": "Bịa nguồn", "source_ids": ["fabricated__chunk_id"]}],
+                "claims": [{"text": "Fabricated source", "source_ids": ["fabricated__chunk_id"]}],
             }
             return httpx.Response(
                 200,
@@ -144,7 +151,7 @@ class TestGenerationAndWorkflow(unittest.TestCase):
             http_client=httpx.Client(transport=httpx.MockTransport(bad_cite_handler)),
         )
         svc_bad = SupportCopilotService(conn=self.conn, settings=self.settings, provider=gem_bad)
-        draft = svc_bad.ask(principal=resolve_principal("alice"), question="Đổi trả mấy ngày?")
+        draft = svc_bad.ask(principal=resolve_principal("alice"), question="How many days for returns?")
         self.assertEqual(draft.status, "provider_error")
         self.assertEqual(draft.claims, [])
 
@@ -156,7 +163,7 @@ class TestGenerationAndWorkflow(unittest.TestCase):
             ),
         )
         svc_err = SupportCopilotService(conn=self.conn, settings=self.settings, provider=gem_err)
-        draft_err = svc_err.ask(principal=resolve_principal("alice"), question="Đổi trả mấy ngày?")
+        draft_err = svc_err.ask(principal=resolve_principal("alice"), question="How many days for returns?")
         self.assertEqual(draft_err.status, "provider_error")
 
     def test_post_check_aborts_if_kb_mutates_during_generation(self) -> None:
@@ -165,9 +172,59 @@ class TestGenerationAndWorkflow(unittest.TestCase):
             settings=self.settings,
             provider=_MutatingDuringGenerateProvider(self.svc.kb),
         )
-        draft = svc.ask(principal=resolve_principal("alice"), question="Đổi trả mấy ngày?")
+        draft = svc.ask(principal=resolve_principal("alice"), question="How many days for returns?")
         self.assertEqual(draft.status, "provider_error")
         self.assertEqual(draft.claims, [])
+
+    def test_kb_change_just_before_save_invalidates_generated_draft(self) -> None:
+        # A second connection commits after generation, immediately before SQLite
+        # acquires the write lock. A check only before BEGIN misses this change.
+        writer = connect_db(self.settings.db_path)
+        initial = self.svc.kb.get_revision()
+        changes = []
+
+        def update_before_lock(sql: str) -> None:
+            if sql.startswith("BEGIN IMMEDIATE") and not changes:
+                changes.append(KnowledgeBase(writer).delete_document("returns", "shop-a"))
+
+        alice = resolve_principal("alice")
+        self.conn.set_trace_callback(update_before_lock)
+        try:
+            draft = self.svc.ask(principal=alice, question="How many days for returns?")
+        finally:
+            self.conn.set_trace_callback(None)
+            writer.close()
+
+        self.assertEqual(changes, [(3, initial + 1)])
+        self.assertEqual(draft.kb_revision, initial)
+        self.assertEqual(draft.status, "provider_error")
+        self.assertEqual(draft.claims, [])
+        self.assertEqual(draft.sources, [])
+        self.assertEqual(draft.original_answer["claims"], [])
+        self.assertIn("KB_CHANGED", draft.original_answer["error_detail"])
+        self.assertEqual(draft.audit_trail[0].after_text, draft.original_text)
+        with self.assertRaises(ConflictError):
+            self.svc.approve_draft(principal=alice, draft_id=draft.draft_id, expected_revision=1)
+
+    def test_failed_handoff_audit_rolls_back_ticket_and_draft_before_retry(self) -> None:
+        alice = resolve_principal("alice")
+        draft = self.svc.ask(principal=alice, question="Status of ORD-1001?")
+        approved = self.svc.approve_draft(
+            principal=alice, draft_id=draft.draft_id, expected_revision=draft.revision
+        )
+        with patch.object(self.svc, "_insert_audit", side_effect=RuntimeError("audit failed")):
+            with self.assertRaisesRegex(RuntimeError, "audit failed"):
+                self.svc.handoff_draft(
+                    principal=alice, draft_id=draft.draft_id, expected_revision=approved.revision
+                )
+        self.assertFalse(self.conn.in_transaction)
+        self.assertEqual(self.svc.get_draft(alice, draft.draft_id), approved)
+        retry = self.svc.handoff_draft(
+            principal=alice, draft_id=draft.draft_id, expected_revision=approved.revision
+        )
+        self.assertFalse(retry.ticket.idempotent_replay)
+        self.assertEqual(retry.revision, approved.revision + 1)
+        self.assertEqual([e.event_type for e in retry.audit_trail].count("draft_handed_off"), 1)
 
     def test_review_approve_handoff_idempotency_and_kb_changed(self) -> None:
         alice = resolve_principal("alice")
@@ -175,11 +232,11 @@ class TestGenerationAndWorkflow(unittest.TestCase):
 
         draft = self.svc.ask(
             principal=alice,
-            question="Thời hạn đổi trả do thay đổi nhu cầu của Shop A là mấy ngày?",
+            question="How many days does Shop A allow for change-of-mind returns?",
         )
         self.assertEqual(draft.workflow_state, "draft")
         self.assertEqual(draft.revision, 1)
-        self.assertIn("14 ngày", draft.original_text)
+        self.assertIn("14 calendar days", draft.original_text)
 
         # Bob cannot view or modify Alice's draft.
         with self.assertRaises(DraftNotFoundError):
@@ -207,7 +264,7 @@ class TestGenerationAndWorkflow(unittest.TestCase):
             self.svc.review_draft(
                 principal=alice,
                 draft_id=draft.draft_id,
-                edited_text="Đã sửa",
+                edited_text="Edited",
                 reason="   ",
                 expected_revision=1,
             )
@@ -215,13 +272,13 @@ class TestGenerationAndWorkflow(unittest.TestCase):
         reviewed = self.svc.review_draft(
             principal=alice,
             draft_id=draft.draft_id,
-            edited_text="Shop A áp dụng đổi trả trong 14 ngày theo lịch (nhân viên đã kiểm tra ngày nhận hàng).",
-            reason="Bổ sung lưu ý kiểm tra ngày nhận hàng thực tế",
+            edited_text="Shop A supports change-of-mind returns within 14 calendar days (agent verified delivery date).",
+            reason="Add note to verify actual delivery date",
             expected_revision=1,
         )
         self.assertEqual(reviewed.revision, 2)
         self.assertTrue(reviewed.edited)
-        self.assertIn("14 ngày", reviewed.original_text)
+        self.assertIn("14 calendar days", reviewed.original_text)
         self.assertEqual(reviewed.original_answer["claims"][0]["text"], draft.claims[0].text)
 
         # Wrong expected_revision fails.
@@ -230,7 +287,7 @@ class TestGenerationAndWorkflow(unittest.TestCase):
         self.assertEqual(ctx_rev.exception.code, "REVISION_CONFLICT")
 
         # Section 11 scenario: create a second draft BEFORE KB update, then upsert returns-v2-updated.json -> KB_CHANGED blocks approve!
-        stale_draft = self.svc.ask(principal=alice, question="Đổi trả Shop A mấy ngày?")
+        stale_draft = self.svc.ask(principal=alice, question="Shop A return window days?")
         updated_path = Path(__file__).resolve().parent.parent / "examples" / "returns-v2-updated.json"
         manage_kb_main(["upsert", str(updated_path), "--data-dir", str(self.tmp_dir)])
 
@@ -241,9 +298,9 @@ class TestGenerationAndWorkflow(unittest.TestCase):
             self.svc.approve_draft(principal=alice, draft_id=reviewed.draft_id, expected_revision=2)
         self.assertEqual(ctx_kb_old.exception.code, "KB_CHANGED")
 
-        # Fresh draft after KB update sees 16 ngày and passes review -> approve -> handoff + replay!
-        fresh = self.svc.ask(principal=alice, question="Đổi trả Shop A mấy ngày?")
-        self.assertIn("16 ngày", fresh.original_text)
+        # Fresh draft after KB update sees 16 calendar days and passes review -> approve -> handoff + replay!
+        fresh = self.svc.ask(principal=alice, question="Shop A return window days?")
+        self.assertIn("16 calendar days", fresh.original_text)
         approved = self.svc.approve_draft(principal=alice, draft_id=fresh.draft_id, expected_revision=1)
         self.assertEqual(approved.workflow_state, "approved")
         self.assertEqual(approved.revision, 2)
@@ -253,7 +310,7 @@ class TestGenerationAndWorkflow(unittest.TestCase):
             self.svc.review_draft(
                 principal=alice,
                 draft_id=fresh.draft_id,
-                edited_text="Sửa sau duyệt",
+                edited_text="Edit after approval",
                 reason="test",
                 expected_revision=2,
             )
@@ -269,7 +326,7 @@ class TestGenerationAndWorkflow(unittest.TestCase):
                     draft_id=fresh.draft_id,
                     expected_revision=2,
                     target_queue="returns-desk",
-                    note="Chuyển kiểm tra phiếu",
+                    note="Escalate for ticket check",
                 )
             finally:
                 conn_worker.close()

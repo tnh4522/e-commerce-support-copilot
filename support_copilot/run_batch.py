@@ -4,28 +4,52 @@ from __future__ import annotations
 
 import argparse
 import json
+import time
 from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
-from .config import Settings, resolve_principal
+from . import __version__
+from .config import DEFAULT_EVAL_PATH, Settings, resolve_principal
 from .db import connect_db, ensure_seeded, utc_now_iso
+from .reporting import git_metadata, report_destination, text_sha256
 from .service import SupportCopilotService
 
 DATASET_VERSION = "eval-v1-72q"
+HOLDOUT_PATH = DEFAULT_EVAL_PATH.with_name("holdout-v1-24q.jsonl")
+WEEK5_PATH = DEFAULT_EVAL_PATH.with_name("holdout-v2-24q.jsonl")
+WEEK6_PATH = DEFAULT_EVAL_PATH.with_name("holdout-v3-24q.jsonl")
+CONFIRMATION_PATH = DEFAULT_EVAL_PATH.with_name("holdout-v4-24q.jsonl")
 
 
-def load_eval_questions(eval_path: Path, split: str = "all") -> list[dict[str, Any]]:
-    """Load JSONL evaluation questions filtered by split ('dev', 'test', or 'all')."""
-    rows: list[dict[str, Any]] = []
-    for line in eval_path.read_text(encoding="utf-8").splitlines():
-        line = line.strip()
-        if not line:
-            continue
-        item = json.loads(line)
-        if split == "all" or item.get("split") == split:
-            rows.append(item)
+def _read_unique(path: Path) -> dict[str, dict[str, Any]]:
+    rows = {}
+    for line_num, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+        if line.strip():
+            item = json.loads(line)
+            key = item.get("id") if isinstance(item, dict) else None
+            if not isinstance(key, str) or not key.strip() or key in rows:
+                raise ValueError(f"{path}:{line_num}: missing or duplicate id")
+            rows[key] = item
     return rows
+
+
+def load_eval_questions(eval_path: Path, split: str = "all", *, with_labels: bool = True) -> list[dict[str, Any]]:
+    """Only scoring joins a separate label file. Original inline datasets still work."""
+    rows = _read_unique(eval_path)
+    label_path = eval_path.with_suffix(".labels.jsonl")
+    if with_labels and label_path.exists():
+        labels = _read_unique(label_path)
+        if labels.keys() != rows.keys():
+            raise ValueError("Question and label IDs must match exactly")
+        for key, row in rows.items():
+            if (row.keys() & labels[key].keys()) - {"id"}:
+                raise ValueError(f"Labels cannot override input fields: {key}")
+            row.update(labels[key])
+    selected = [q for q in rows.values() if split == "all" or q["split"] == split]
+    if not selected:
+        raise ValueError(f"No questions for split {split!r}. Check --eval-path and --split.")
+    return selected
 
 
 def run_batch_predictions(
@@ -38,7 +62,20 @@ def run_batch_predictions(
 ) -> dict[str, Any]:
     """Run predictions across a split and return structured prediction bundle."""
     target_eval = eval_path or settings.eval_path
-    questions = load_eval_questions(target_eval, split=split)
+    questions = load_eval_questions(target_eval, split=split, with_labels=False)
+    dataset_hash = text_sha256(target_eval)
+    label_path = target_eval.with_suffix(".labels.jsonl")
+    versions = {DEFAULT_EVAL_PATH.resolve(): DATASET_VERSION}
+    versions.update({p.resolve(): p.stem for p in (HOLDOUT_PATH, WEEK5_PATH, WEEK6_PATH, CONFIRMATION_PATH)})
+    provenance = {
+        **git_metadata(),
+        "app_version": __version__,
+        "dataset_version": versions.get(target_eval.resolve(), f"custom-{dataset_hash[:12]}"),
+        "dataset_sha256": dataset_hash,
+        "labels_sha256": text_sha256(label_path) if label_path.is_file() else None,
+        "corpus_sha256": text_sha256(settings.corpus_path) if settings.corpus_path.is_file() else None,
+        "orders_sha256": text_sha256(settings.orders_path) if settings.orders_path.is_file() else None,
+    }
     requested_retrieval = (retrieval_mode or settings.retrieval_mode or "lexical").strip().lower()
 
     conn = None
@@ -60,12 +97,14 @@ def run_batch_predictions(
 
         for q in questions:
             principal = resolve_principal(q["context_id"])
+            started = time.perf_counter()
             draft = svc.ask(
                 principal=principal,
                 question=q["question"],
                 explicit_order_id=q.get("order_id"),
                 retrieval_mode=requested_retrieval,
             )
+            elapsed_ms = round((time.perf_counter() - started) * 1000, 3)
             prompt_versions.add(draft.prompt_version)
             models_used.add(draft.model)
             retrieval_modes_observed.add(draft.retrieval_mode)
@@ -80,12 +119,15 @@ def run_batch_predictions(
                 {
                     "id": q["id"],
                     "split": q["split"],
-                    "category": q["category"],
-                    "question_family": q["question_family"],
+                    "category": q.get("category"),
+                    "question_family": q.get("question_family"),
                     "context_id": q["context_id"],
+                    "tenant_id": draft.tenant_id,
+                    "customer_id": draft.customer_id,
                     "question": q["question"],
                     "draft_id": draft.draft_id,
                     "status": draft.status,
+                    "reason_code": draft.reason_code,
                     "original_text": draft.original_text,
                     "claims": [c.model_dump(mode="json") for c in draft.claims],
                     "retrieved_sources": [
@@ -112,12 +154,13 @@ def run_batch_predictions(
                     "kb_revision": draft.kb_revision,
                     "usage": usage,
                     "latency_ms": draft.latency_ms,
+                    "request_latency_ms": elapsed_ms,
                 }
             )
 
         return {
             "metadata": {
-                "dataset_version": DATASET_VERSION,
+                **provenance,
                 "split": split,
                 "business_date": settings.business_date,
                 "provider": settings.provider,
@@ -170,7 +213,7 @@ def main(argv: list[str] | None = None) -> int:
         default="test",
         help="Dataset split to run",
     )
-    parser.add_argument("--output", required=True, help="Output JSON path")
+    parser.add_argument("--output", type=report_destination, required=True, help="Output JSON path")
     parser.add_argument("--data-dir", default=None, help="Runtime SQLite data directory")
     parser.add_argument("--eval-path", default=None, help="Custom evaluation JSONL path")
     args = parser.parse_args(argv)
@@ -187,7 +230,7 @@ def main(argv: list[str] | None = None) -> int:
         retrieval_mode=args.retrieval,
         eval_path=Path(args.eval_path) if args.eval_path else None,
     )
-    out_path = Path(args.output)
+    out_path = args.output
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(json.dumps(bundle, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"Wrote {len(bundle['predictions'])} predictions to {out_path}")

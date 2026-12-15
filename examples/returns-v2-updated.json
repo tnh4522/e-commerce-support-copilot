@@ -2,10 +2,10 @@
   "doc_id": "returns",
   "version": 2,
   "tenant_id": "shop-a",
-  "title": "Đổi trả — thời hạn và điều kiện",
-  "locale": "vi",
+  "title": "Returns — timeframes and conditions",
+  "locale": "en",
   "status": "published",
   "effective_from": "2026-12-01",
   "effective_to": null,
-  "content": "Đổi trả do thay đổi nhu cầu (bản cập nhật mô phỏng): khách hàng có thể gửi yêu cầu đổi trả trong vòng 16 ngày theo lịch kể từ ngày nhận hàng, nếu đáp ứng đầy đủ các điều kiện của chính sách.\n\nĐiều kiện áp dụng: sản phẩm phải còn nguyên tem nhãn, chưa qua sử dụng, đầy đủ hộp, phụ kiện đi kèm và có mã đơn hàng hoặc hóa đơn mua tại Shop A. Lưu ý: hiện demo tra chính sách đang hiệu lực ở ngày hỏi; khi quyết định một yêu cầu đổi trả thực tế cần đối chiếu mốc ngày áp dụng theo quy định đơn hàng."
+  "content": "Change-of-mind returns (simulated update): customers may submit a return request within 16 calendar days from the delivery date, provided all policy conditions are met.\n\nEligibility conditions: items must have original tags and labels intact, be unused, include complete packaging and accessories, and have a Shop A order ID or purchase invoice. Note: this demo currently checks the policy effective on the inquiry date; when deciding an actual return request, verify the applicable date under order rules."
 }

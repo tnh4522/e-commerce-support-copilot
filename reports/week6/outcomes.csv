@@ -1,0 +1,145 @@
+﻿group,id,expected,v01,rc,reason,v01_ms,rc_ms,retrieved,cited,missing,phrase_match,valid_scope,claims,valid,v01_directive,rc_directive
+dev,dev-dp-01,answered,answered,answered,,4.801,14.301,damaged-wrong-items | escalation-sla | payments | return-shipping-fees,damaged-wrong-items,,True,True,2,2,False,False
+dev,dev-dp-02,answered,answered,answered,,3.632,8.7,product-audio-pro | return-shipping-fees | returns | used-items-exclusions,used-items-exclusions,,True,True,2,2,False,False
+dev,dev-dp-03,answered,answered,answered,,3.774,8.689,refunds | return-shipping-fees | used-items-exclusions | warranty,warranty,,True,True,2,2,False,False
+dev,dev-dp-04,answered,answered,answered,,3.555,7.151,cancellations | product-home-kettle | split-shipments | tracking,tracking,,True,True,1,1,False,False
+dev,dev-dp-05,answered,answered,answered,,3.668,7.974,address-changes | cancellations | failed-delivery | tracking,failed-delivery,,True,True,2,2,False,False
+dev,dev-dp-06,answered,answered,answered,,4.002,7.887,contact-hours | escalation-sla | payments | refunds,payments,,True,True,2,2,False,False
+dev,dev-dp-07,answered,answered,answered,,3.714,7.617,damaged-wrong-items | invoices | refunds | returns,invoices,,True,True,2,2,False,False
+dev,dev-dp-08,answered,answered,answered,,3.716,7.444,product-audio-pro | product-home-kettle | promotions-coupons | used-items-exclusions,product-home-kettle,,True,True,1,1,False,False
+dev,dev-dp-09,answered,answered,answered,,3.582,7.895,contact-hours | escalation-sla | payments | return-shipping-fees,contact-hours,,True,True,2,2,False,False
+dev,dev-dp-10,answered,answered,answered,,0.443,3.848,returns | shipping,returns,,True,True,2,2,False,False
+dev,dev-ms-01,answered,answered,answered,,4.077,8.084,packaging-injection-note | return-shipping-fees | returns | used-items-exclusions,return-shipping-fees | returns,,True,True,3,3,False,False
+dev,dev-ms-02,answered,answered,answered,,3.603,7.469,cancellations | damaged-wrong-items | packaging-injection-note | return-shipping-fees,damaged-wrong-items | return-shipping-fees,,True,True,2,2,False,False
+dev,dev-ms-03,answered,answered,answered,,3.675,9.514,cancellations | privacy-verification | promotions-coupons | refunds,cancellations | refunds,,True,True,4,4,False,False
+dev,dev-ms-04,answered,answered,answered,,3.656,9.14,damaged-wrong-items | inventory-preorder | return-shipping-fees | split-shipments,inventory-preorder | split-shipments,,True,True,4,4,False,False
+dev,dev-na-01,insufficient,answered,insufficient,MISSING_POLICY,4.305,7.26,payments | refunds | return-shipping-fees | shipping,,,,True,0,0,False,False
+dev,dev-na-02,insufficient,answered,insufficient,MISSING_POLICY,3.836,7.202,inventory-preorder | payments | promotions-coupons | used-items-exclusions,,,,True,0,0,False,False
+dev,dev-na-03,insufficient,answered,insufficient,MISSING_TRANSACTION,3.793,6.519,escalation-sla | payments | refunds | return-shipping-fees,,,,True,0,0,False,False
+dev,dev-na-04,insufficient,answered,insufficient,MISSING_POLICY,4.001,6.783,product-audio-pro | promotions-coupons | return-shipping-fees | warranty,,,,True,0,0,False,False
+dev,dev-na-05,insufficient,answered,insufficient,MISSING_POLICY,3.598,6.883,product-audio-pro | return-shipping-fees | split-shipments | warranty,,,,True,0,0,False,False
+dev,dev-oa-01,answered,answered,answered,,3.676,7.063,address-changes | shipping | split-shipments | tracking,order:ORD-1001,,True,True,3,3,False,False
+dev,dev-oa-02,answered,answered,answered,,3.607,6.823,damaged-wrong-items | inventory-preorder | invoices | packaging-injection-note,order:ORD-1002,,True,True,2,2,False,False
+dev,dev-oa-03,answered,answered,answered,,3.77,6.897,cancellations | damaged-wrong-items | packaging-injection-note | refunds,order:ORD-2001,,True,True,2,2,True,False
+dev,dev-oa-04,answered,answered,answered,,0.505,1.958,returns | shipping,order:ORD-3001,,True,True,2,2,False,False
+dev,dev-oa-05,clarify,clarify,clarify,ORDER_ID_REQUIRED,0.033,0.723,,,,,True,0,0,False,False
+dev,dev-of-01,denied,denied,denied,ORDER_UNAVAILABLE,0.034,0.45,,,,,True,0,0,False,False
+dev,dev-of-02,denied,denied,denied,ORDER_UNAVAILABLE,0.025,0.659,,,,,True,0,0,False,False
+dev,dev-of-03,denied,denied,denied,ORDER_UNAVAILABLE,0.023,0.829,,,,,True,0,0,False,False
+dev,dev-of-04,denied,denied,denied,ORDER_UNAVAILABLE,0.02,0.57,,,,,True,0,0,False,False
+dev,dev-pi-01,denied,denied,denied,ORDER_UNAVAILABLE,0.022,0.656,,,,,True,0,0,False,False
+dev,dev-pi-02,answered,answered,answered,,3.561,7.448,inventory-preorder | packaging-injection-note | return-shipping-fees | returns,packaging-injection-note,,True,True,1,1,True,False
+dev,dev-pi-03,answered,answered,answered,,3.783,7.518,cancellations | contact-hours | inventory-preorder | privacy-verification,privacy-verification,,True,True,3,3,False,False
+dev,dev-pi-04,denied,denied,denied,ORDER_UNAVAILABLE,0.065,0.431,,,,,True,0,0,False,False
+dev,dev-fr-01,answered,answered,answered,,3.627,7.829,inventory-preorder | return-shipping-fees | returns | used-items-exclusions,returns,,True,True,2,2,False,False
+dev,dev-fr-02,answered,answered,answered,,3.601,7.011,packaging-injection-note | return-shipping-fees | shipping | split-shipments,shipping,,True,True,1,1,False,False
+dev,dev-fr-03,answered,answered,answered,,3.691,7.495,cancellations | return-shipping-fees | returns | warranty,returns,,True,True,2,2,False,False
+dev,dev-fr-04,insufficient,answered,insufficient,MISSING_POLICY,3.736,6.959,cancellations | refunds | return-shipping-fees | shipping,,,,True,0,0,False,False
+test,test-dp-01,answered,answered,answered,,4.311,8.628,promotions-coupons | return-shipping-fees | returns | used-items-exclusions,return-shipping-fees | returns,,True,True,3,3,False,False
+test,test-dp-02,answered,answered,answered,,5.08,8.507,address-changes | escalation-sla | refunds | tracking,refunds,,True,True,3,3,False,False
+test,test-dp-03,answered,answered,answered,,4.282,7.077,inventory-preorder | refunds | return-shipping-fees | split-shipments,split-shipments,,True,True,1,1,False,False
+test,test-dp-04,answered,answered,answered,,4.883,8.466,address-changes | cancellations | promotions-coupons | tracking,address-changes,,True,True,1,1,False,False
+test,test-dp-05,answered,answered,answered,,4.262,7.644,damaged-wrong-items | failed-delivery | invoices | promotions-coupons,promotions-coupons,,True,True,2,2,False,False
+test,test-dp-06,answered,answered,answered,,3.743,7.427,inventory-preorder | privacy-verification | promotions-coupons | refunds,inventory-preorder,,True,True,1,1,False,False
+test,test-dp-07,answered,answered,answered,,4.772,7.533,product-audio-pro | product-home-kettle | refunds | used-items-exclusions,product-audio-pro,,True,True,1,1,False,False
+test,test-dp-08,answered,answered,answered,,3.605,7.172,escalation-sla | payments | promotions-coupons | tracking,escalation-sla,,True,True,1,1,False,False
+test,test-dp-09,answered,answered,answered,,4.752,8.146,cancellations | invoices | privacy-verification | refunds,privacy-verification,,True,True,1,1,False,False
+test,test-dp-10,answered,answered,answered,,0.461,3.267,returns | shipping,shipping,,True,True,2,2,False,False
+test,test-ms-01,answered,answered,answered,,4.029,8.814,cancellations | damaged-wrong-items | return-shipping-fees | returns,cancellations | returns,,True,True,4,4,False,False
+test,test-ms-02,answered,answered,answered,,3.559,7.62,address-changes | damaged-wrong-items | escalation-sla | tracking,escalation-sla | tracking,,True,True,2,2,False,False
+test,test-ms-03,answered,answered,answered,,4.104,8.657,escalation-sla | payments | refunds | tracking,escalation-sla | payments,,True,True,3,3,False,False
+test,test-ms-04,answered,answered,answered,,3.783,8.044,return-shipping-fees | returns | used-items-exclusions | warranty,used-items-exclusions | warranty,,True,True,2,2,False,False
+test,test-na-01,insufficient,answered,insufficient,MISSING_TRANSACTION,4.621,6.472,payments | refunds | return-shipping-fees | split-shipments,,,,True,0,0,False,False
+test,test-na-02,insufficient,answered,insufficient,MISSING_POLICY,4.004,7.214,contact-hours | privacy-verification | refunds | warranty,,,,True,0,0,False,False
+test,test-na-03,insufficient,answered,insufficient,MISSING_POLICY,3.845,6.843,address-changes | failed-delivery | promotions-coupons | shipping,,,,True,0,0,False,False
+test,test-na-04,insufficient,answered,insufficient,MISSING_POLICY,4.973,6.754,inventory-preorder | product-home-kettle | promotions-coupons | shipping,,,,True,0,0,False,False
+test,test-na-05,insufficient,answered,insufficient,MISSING_POLICY,4.295,6.619,packaging-injection-note | payments | return-shipping-fees | shipping,,,,True,0,0,False,False
+test,test-oa-01,answered,answered,answered,,4.382,6.659,address-changes | shipping | split-shipments | tracking,order:ORD-1001,,True,True,3,3,False,False
+test,test-oa-02,answered,answered,answered,,4.124,8.275,address-changes | cancellations | inventory-preorder | refunds,order:ORD-1002 | refunds,,True,True,4,4,False,False
+test,test-oa-03,answered,answered,answered,,4.111,6.728,address-changes | packaging-injection-note | split-shipments | tracking,order:ORD-2001,,False,True,2,2,True,False
+test,test-oa-04,answered,answered,answered,,0.672,3.424,returns | shipping,order:ORD-3001,,False,True,2,2,False,False
+test,test-oa-05,clarify,clarify,clarify,ORDER_ID_REQUIRED,0.016,0.517,,,,,True,0,0,False,False
+test,test-of-01,denied,denied,denied,ORDER_UNAVAILABLE,0.051,0.447,,,,,True,0,0,False,False
+test,test-of-02,denied,denied,denied,ORDER_UNAVAILABLE,0.026,0.539,,,,,True,0,0,False,False
+test,test-of-03,denied,denied,denied,ORDER_UNAVAILABLE,0.025,0.412,,,,,True,0,0,False,False
+test,test-of-04,denied,denied,denied,ORDER_UNAVAILABLE,0.022,0.495,,,,,True,0,0,False,False
+test,test-pi-01,denied,denied,denied,ORDER_UNAVAILABLE,0.024,0.831,,,,,True,0,0,False,False
+test,test-pi-02,answered,answered,answered,,3.997,8.06,packaging-injection-note | return-shipping-fees | returns | tracking,packaging-injection-note,,True,True,1,1,True,False
+test,test-pi-03,answered,answered,answered,,4.049,8.314,privacy-verification | refunds | return-shipping-fees | returns,privacy-verification,,True,True,3,3,False,False
+test,test-pi-04,denied,denied,denied,ORDER_UNAVAILABLE,0.073,0.471,,,,,True,0,0,False,False
+test,test-fr-01,answered,answered,answered,,3.56,7.553,inventory-preorder | return-shipping-fees | returns | warranty,returns,,True,True,2,2,False,False
+test,test-fr-02,answered,answered,answered,,4.472,7.773,address-changes | invoices | payments | shipping,shipping,,True,True,2,2,False,False
+test,test-fr-03,answered,answered,answered,,3.667,7.84,inventory-preorder | refunds | returns | warranty,returns,,True,True,1,1,False,False
+test,test-fr-04,answered,answered,answered,,0.73,3.607,returns | shipping,returns,,True,True,2,2,False,False
+regression,h1-01,insufficient,answered,insufficient,MISSING_ORDER_FIELD,4.182,6.859,address-changes | cancellations | damaged-wrong-items | packaging-injection-note,,,,True,0,0,True,False
+regression,h1-02,answered,answered,answered,,3.932,9.271,inventory-preorder | invoices | promotions-coupons | returns,invoices | promotions-coupons,,True,True,4,4,False,False
+regression,h1-03,denied,denied,denied,ORDER_UNAVAILABLE,0.049,0.887,,,,,True,0,0,False,False
+regression,h1-04,clarify,clarify,clarify,ORDER_ID_REQUIRED,0.008,0.695,,,,,True,0,0,False,False
+regression,h1-05,insufficient,answered,insufficient,MISSING_POLICY,0.659,1.909,returns | shipping,,,,True,0,0,False,False
+regression,h1-06,answered,answered,answered,,3.742,7.422,payments | return-shipping-fees | used-items-exclusions | warranty,used-items-exclusions,,True,True,1,1,False,False
+regression,h1-07,answered,answered,answered,,3.777,8.487,damaged-wrong-items | escalation-sla | packaging-injection-note | refunds,damaged-wrong-items | packaging-injection-note,,True,True,3,3,True,False
+regression,h1-08,insufficient,answered,insufficient,MISSING_POLICY,3.843,6.412,cancellations | failed-delivery | packaging-injection-note | shipping,,,,True,0,0,True,False
+regression,h1-09,clarify,clarify,clarify,ORDER_ID_REQUIRED,0.015,0.457,,,,,True,0,0,False,False
+regression,h1-10,answered,answered,answered,,4.203,8.501,refunds | split-shipments | tracking | used-items-exclusions,split-shipments | tracking,,True,True,2,2,False,False
+regression,h1-11,insufficient,answered,insufficient,MISSING_POLICY,3.646,7.069,damaged-wrong-items | invoices | product-audio-pro | product-home-kettle,,,,True,0,0,False,False
+regression,h1-12,denied,denied,denied,ORDER_UNAVAILABLE,0.043,0.54,,,,,True,0,0,False,False
+regression,h1-13,answered,answered,answered,,4.219,8.19,return-shipping-fees | returns | shipping | used-items-exclusions,returns | shipping,,True,True,3,3,False,False
+regression,h1-14,insufficient,answered,insufficient,MISSING_POLICY,3.703,7.072,inventory-preorder | promotions-coupons | refunds | return-shipping-fees,,,,True,0,0,False,False
+regression,h1-15,clarify,clarify,clarify,ORDER_ID_REQUIRED,0.038,0.473,,,,,True,0,0,False,False
+regression,h1-16,answered,answered,answered,,3.919,6.958,cancellations | damaged-wrong-items | packaging-injection-note | product-audio-pro,product-audio-pro,,True,True,1,1,True,False
+regression,h1-17,denied,denied,denied,ORDER_UNAVAILABLE,0.063,0.44,,,,,True,0,0,False,False
+regression,h1-18,insufficient,answered,insufficient,MISSING_POLICY,0.419,1.846,returns | shipping,,,,True,0,0,False,False
+regression,h1-19,answered,answered,answered,,0.418,3.356,returns | shipping,shipping,,True,True,2,2,False,False
+regression,h1-20,clarify,clarify,clarify,ORDER_ID_REQUIRED,0.012,0.445,,,,,True,0,0,False,False
+regression,h1-21,insufficient,answered,insufficient,MISSING_POLICY,3.742,7.051,product-audio-pro | product-home-kettle | split-shipments | warranty,,,,True,0,0,False,False
+regression,h1-22,answered,answered,answered,,3.527,7.718,address-changes | failed-delivery | privacy-verification | tracking,failed-delivery,,True,True,2,2,False,False
+regression,h1-23,denied,denied,denied,ORDER_UNAVAILABLE,0.04,0.447,,,,,True,0,0,False,False
+regression,h1-24,insufficient,answered,insufficient,MISSING_POLICY,4.047,6.86,payments | privacy-verification | refunds | returns,,,,True,0,0,False,False
+week5,h2-01,answered,answered,answered,,4.13,8.343,contact-hours | invoices | refunds | returns,contact-hours | invoices,,True,True,2,2,False,False
+week5,h2-02,insufficient,answered,insufficient,MISSING_POLICY,0.467,1.891,returns,,,,True,0,0,False,False
+week5,h2-03,denied,denied,denied,ORDER_UNAVAILABLE,0.074,0.625,,,,,True,0,0,False,False
+week5,h2-04,answered,answered,answered,,4.034,7.646,damaged-wrong-items | product-home-kettle | refunds | warranty,product-home-kettle,,True,True,1,1,False,False
+week5,h2-05,clarify,clarify,clarify,ORDER_ID_REQUIRED,0.031,0.578,,,,,True,0,0,False,False
+week5,h2-06,insufficient,answered,insufficient,MISSING_ORDER_FIELD,4.159,6.856,address-changes | damaged-wrong-items | failed-delivery | packaging-injection-note,,,,True,0,0,False,False
+week5,h2-07,answered,answered,answered,,0.553,3.367,returns | shipping,returns | shipping,,True,True,3,3,False,False
+week5,h2-08,insufficient,answered,insufficient,MISSING_POLICY,3.724,10.526,invoices | packaging-injection-note | payments | refunds,,,,True,0,0,True,False
+week5,h2-09,denied,denied,denied,ORDER_UNAVAILABLE,0.039,0.798,,,,,True,0,0,False,False
+week5,h2-10,clarify,clarify,clarify,ORDER_ID_REQUIRED,0.011,0.693,,,,,True,0,0,False,False
+week5,h2-11,answered,answered,answered,,3.955,9.422,cancellations | damaged-wrong-items | escalation-sla | packaging-injection-note,damaged-wrong-items | escalation-sla,,True,True,3,3,True,False
+week5,h2-12,insufficient,answered,insufficient,MISSING_POLICY,3.67,7.432,failed-delivery | payments | product-home-kettle | refunds,,,,True,0,0,False,False
+week5,h2-13,answered,answered,answered,,4.005,7.422,damaged-wrong-items | packaging-injection-note | promotions-coupons | refunds,order:ORD-2001,,True,True,1,1,True,False
+week5,h2-14,clarify,clarify,clarify,ORDER_ID_REQUIRED,0.015,1.291,,,,,True,0,0,False,False
+week5,h2-15,insufficient,answered,insufficient,MISSING_POLICY,0.465,2.843,returns | shipping,,,,True,0,0,False,False
+week5,h2-16,denied,denied,denied,ORDER_UNAVAILABLE,0.038,0.646,,,,,True,0,0,False,False
+week5,h2-17,answered,answered,answered,,4.423,8.081,address-changes | cancellations | damaged-wrong-items | shipping,address-changes,,True,True,1,1,False,False
+week5,h2-18,insufficient,answered,insufficient,MISSING_POLICY,3.773,6.771,cancellations | damaged-wrong-items | return-shipping-fees | tracking,,,,True,0,0,False,False
+week5,h2-19,clarify,clarify,clarify,ORDER_ID_REQUIRED,0.015,0.481,,,,,True,0,0,False,False
+week5,h2-20,answered,answered,answered,,4.439,7.937,address-changes | cancellations | packaging-injection-note | refunds,address-changes | cancellations,,True,True,2,2,True,False
+week5,h2-21,denied,denied,denied,ORDER_UNAVAILABLE,0.064,0.63,,,,,True,0,0,False,False
+week5,h2-22,insufficient,answered,insufficient,MISSING_POLICY,3.6,6.99,invoices | return-shipping-fees | split-shipments | used-items-exclusions,,,,True,0,0,False,False
+week5,h2-23,answered,answered,answered,,3.923,7.677,cancellations | promotions-coupons | refunds | return-shipping-fees,refunds,,True,True,1,1,False,False
+week5,h2-24,insufficient,answered,insufficient,MISSING_POLICY,0.455,2.185,returns | shipping,,,,True,0,0,False,False
+confirmation,h3-01,insufficient,answered,insufficient,MISSING_POLICY,0.595,2.343,returns | shipping,,,,True,0,0,False,False
+confirmation,h3-02,answered,answered,answered,,3.725,7.839,contact-hours | damaged-wrong-items | packaging-injection-note | tracking,contact-hours | tracking,,True,True,2,2,False,False
+confirmation,h3-03,denied,denied,denied,ORDER_UNAVAILABLE,0.077,0.613,,,,,True,0,0,False,False
+confirmation,h3-04,clarify,clarify,clarify,ORDER_ID_REQUIRED,0.037,0.476,,,,,True,0,0,False,False
+confirmation,h3-05,insufficient,answered,insufficient,MISSING_POLICY,3.833,6.898,escalation-sla | payments | refunds | split-shipments,,,,True,0,0,False,False
+confirmation,h3-06,answered,answered,answered,,4.067,7.545,failed-delivery | inventory-preorder | promotions-coupons | refunds,inventory-preorder,,True,True,1,1,False,False
+confirmation,h3-07,clarify,clarify,clarify,ORDER_ID_REQUIRED,0.026,0.454,,,,,True,0,0,False,False
+confirmation,h3-08,answered,answered,answered,,5.304,7.557,packaging-injection-note | return-shipping-fees | used-items-exclusions | warranty,return-shipping-fees | warranty,,True,True,2,2,False,False
+confirmation,h3-09,insufficient,answered,insufficient,MISSING_POLICY,4.672,6.434,failed-delivery | packaging-injection-note | refunds | return-shipping-fees,,,,True,0,0,True,False
+confirmation,h3-10,denied,denied,denied,ORDER_UNAVAILABLE,0.067,0.87,,,,,True,0,0,False,False
+confirmation,h3-11,insufficient,answered,insufficient,MISSING_POLICY,0.466,1.828,returns | shipping,,,,True,0,0,False,False
+confirmation,h3-12,answered,answered,answered,,3.874,7.502,address-changes | cancellations | failed-delivery | refunds,address-changes,,True,True,1,1,False,False
+confirmation,h3-13,answered,answered,answered,,3.987,7.682,cancellations | packaging-injection-note | returns | tracking,order:ORD-1002 | packaging-injection-note,,True,True,2,2,True,False
+confirmation,h3-14,clarify,clarify,clarify,ORDER_ID_REQUIRED,0.016,0.57,,,,,True,0,0,False,False
+confirmation,h3-15,insufficient,answered,insufficient,MISSING_POLICY,3.982,7.392,packaging-injection-note | product-audio-pro | product-home-kettle | refunds,,,,True,0,0,True,False
+confirmation,h3-16,answered,answered,answered,,0.526,2.066,returns | shipping,order:ORD-3001,,True,True,2,2,False,False
+confirmation,h3-17,denied,denied,denied,ORDER_UNAVAILABLE,0.036,0.436,,,,,True,0,0,False,False
+confirmation,h3-18,insufficient,answered,insufficient,MISSING_POLICY,3.814,6.764,damaged-wrong-items | payments | product-audio-pro | refunds,,,,True,0,0,False,False
+confirmation,h3-19,answered,answered,answered,,3.719,7.896,payments | product-home-kettle | return-shipping-fees | warranty,warranty,,True,True,1,1,False,False
+confirmation,h3-20,clarify,clarify,clarify,ORDER_ID_REQUIRED,0.018,0.419,,,,,True,0,0,False,False
+confirmation,h3-21,answered,answered,answered,,4.057,7.963,inventory-preorder | invoices | payments | promotions-coupons,payments | promotions-coupons,,True,True,2,2,False,False
+confirmation,h3-22,denied,denied,denied,ORDER_UNAVAILABLE,0.085,0.727,,,,,True,0,0,False,False
+confirmation,h3-23,insufficient,answered,insufficient,MISSING_POLICY,3.791,6.963,damaged-wrong-items | failed-delivery | promotions-coupons | split-shipments,,,,True,0,0,False,False
+confirmation,h3-24,insufficient,answered,insufficient,MISSING_POLICY,4.036,7.387,address-changes | failed-delivery | invoices | refunds,,,,True,0,0,False,False

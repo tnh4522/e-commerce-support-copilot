@@ -25,13 +25,13 @@ from support_copilot.kb import KnowledgeBase
 from support_copilot.manage_kb import main as manage_kb_main
 from support_copilot.models import DocumentInput
 from support_copilot.retrieval import RetrievalOutcome, Retriever
-from support_copilot.text_utils import chunk_document, compute_content_hash, normalize_vi
+from support_copilot.text_utils import chunk_document, compute_content_hash, normalize_text
 
 
 class TestKBAndRetrieval(unittest.TestCase):
     def setUp(self) -> None:
         self.tmp_dir = Path(tempfile.mkdtemp(prefix="copilot_kb_test_"))
-        self.settings = Settings.from_env(data_dir=self.tmp_dir)
+        self.settings = Settings(data_dir=self.tmp_dir)
         self.conn = connect_db(self.settings.db_path)
         ensure_seeded(self.conn, DEFAULT_CORPUS_PATH, DEFAULT_ORDERS_PATH)
         self.kb = KnowledgeBase(self.conn)
@@ -83,17 +83,17 @@ class TestKBAndRetrieval(unittest.TestCase):
         self.assertIsNone(self.kb.get_active_chunk(shop_b_chunk["chunk_id"], "shop-a", "2026-12-13"))
         self.assertIsNone(self.kb.get_active_chunk(draft_chunk["chunk_id"], "shop-a", "2026-12-13"))
 
-    def test_chunking_and_vietnamese_normalization(self) -> None:
-        long_text = " ".join(["đổi_trả"] * 300)
-        pieces = chunk_document(f"# Tiêu đề\n\nĐoạn ngắn.\n\n{long_text}", max_chars=400)
+    def test_chunking_and_text_normalization(self) -> None:
+        long_text = " ".join(["returns_policy"] * 300)
+        pieces = chunk_document(f"# Heading\n\nShort paragraph.\n\n{long_text}", max_chars=400)
         self.assertGreater(len(pieces), 2)
         for piece in pieces[1:]:
             self.assertLessEqual(len(piece), 400)
 
-        self.assertEqual(normalize_vi("Đổi Trả Hàng Hóa"), "doi tra hang hoa")
+        self.assertEqual(normalize_text("Returns & Conditions Naïve"), "returns & conditions naive")
 
-        # Unaccented query still matches accented Vietnamese KB.
-        hits = self.kb.search("doi tra bao nhieu ngay", "shop-a", "2026-12-13", top_k=4)
+        # Normalized query matches KB cleanly.
+        hits = self.kb.search("how many days for returns", "shop-a", "2026-12-13", top_k=4)
         self.assertTrue(any(h.doc_id == "returns" and h.version == 2 for h in hits))
 
     def test_upsert_same_version_changes_hash_and_delete_revokes_all_versions(self) -> None:
@@ -115,10 +115,10 @@ class TestKBAndRetrieval(unittest.TestCase):
         # Old chunk ID must no longer resolve!
         self.assertIsNone(self.kb.get_active_chunk(old_chunk.chunk_id, "shop-a", "2026-12-13"))
 
-        hits = self.kb.search("thoi han doi tra", "shop-a", "2026-12-13", top_k=4)
+        hits = self.kb.search("return window timeframes", "shop-a", "2026-12-13", top_k=4)
         returns_v2 = next(h for h in hits if h.doc_id == "returns")
         self.assertEqual(returns_v2.version, 2)
-        self.assertIn("16 ngày", returns_v2.text)
+        self.assertIn("16 calendar days", returns_v2.text)
         self.assertNotEqual(returns_v2.content_hash, old_chunk.content_hash)
 
         # Delete returns revokes v1, v2, v3 from active retrieval while retaining archive in documents.
@@ -174,9 +174,9 @@ class TestKBAndRetrieval(unittest.TestCase):
         def handler(request: httpx.Request) -> httpx.Response:
             body = json.loads(request.content.decode("utf-8"))
             txt = body["content"]["parts"][0]["text"]
-            if "đổi trả" in txt.lower() or "14 ngày" in txt.lower():
+            if "return" in txt.lower() or "14 calendar days" in txt.lower():
                 vec = [0.95, 0.05, 0.0]
-            elif "vận chuyển" in txt.lower() or "25.000" in txt.lower():
+            elif "shipping" in txt.lower() or "25,000" in txt.lower():
                 vec = [0.05, 0.95, 0.0]
             else:
                 vec = [0.1, 0.1, 0.9]
@@ -193,7 +193,7 @@ class TestKBAndRetrieval(unittest.TestCase):
 
         # Before building index -> MUST fall back explicitly to lexical_fallback.
         res_before: RetrievalOutcome = retriever.retrieve(
-            query="đổi trả hàng",
+            query="returns policy",
             tenant_id="shop-a",
             business_date="2026-12-13",
             mode="hybrid",
@@ -207,7 +207,7 @@ class TestKBAndRetrieval(unittest.TestCase):
         build_tenant_embeddings(self.conn, self.kb, emb_client, tenant_id="shop-b", business_date="2026-12-13")
 
         res_hybrid = retriever.retrieve(
-            query="đổi trả",
+            query="returns",
             tenant_id="shop-a",
             business_date="2026-12-13",
             mode="hybrid",
@@ -220,7 +220,7 @@ class TestKBAndRetrieval(unittest.TestCase):
         # Deleting a doc must exclude it from hybrid results even though its vector remains in embedding_cache!
         self.kb.delete_document("returns", "shop-a")
         res_after_del = retriever.retrieve(
-            query="đổi trả",
+            query="returns",
             tenant_id="shop-a",
             business_date="2026-12-13",
             mode="hybrid",
@@ -244,7 +244,7 @@ class TestKBAndRetrieval(unittest.TestCase):
         )
         failing_retriever = Retriever(self.conn, self.kb, embedding_client=failing_client)
         res_err = failing_retriever.retrieve(
-            query="vận chuyển",
+            query="shipping",
             tenant_id="shop-a",
             business_date="2026-12-13",
             mode="hybrid",

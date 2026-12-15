@@ -3,12 +3,13 @@
 from __future__ import annotations
 
 import math
+import re
 import sqlite3
 from collections import Counter
 
 from .db import _insert_document_and_chunks, utc_now_iso
 from .models import ChunkRecord, DocumentInput, DocumentMeta
-from .text_utils import tokenize_bm25
+from .text_utils import normalize_text, tokenize_bm25
 
 _ACTIVE_DOCS_SQL = """
 SELECT d.doc_id, d.version, d.tenant_id, d.title, d.locale, d.status,
@@ -155,7 +156,18 @@ class KnowledgeBase:
         if not chunks:
             return []
 
-        query_tokens = tokenize_bm25(query)
+        # Match equivalent policy title phrases independently without altering body semantics
+        # or creating spurious cross-bigrams with the original question.
+        lexical_query = normalize_text(query)
+        query_tokens = tokenize_bm25(lexical_query)
+        for intent, title in (
+            (r"email|support email|contact address|hotline", "contact channels support hours"),
+            (r"return window|return period|change of mind", "returns timeframes conditions"),
+            (r"warranty (?:handling|inspection|service|period)|months.*warranty|battery.*defect|technical defect.*warranty", "product warranty policy"),
+            (r"bubble wrap|shockproof|pack(?:ing|ed)?", "packaging instructions returns"),
+        ):
+            if re.search(r"\b(?:" + intent + r")\b", lexical_query):
+                query_tokens.extend(tokenize_bm25(title))
         if not query_tokens:
             return []
 

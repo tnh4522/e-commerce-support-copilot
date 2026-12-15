@@ -1,4 +1,4 @@
-"""Vietnamese text normalization, hashing, and paragraph/heading chunking."""
+"""Text normalization, tokenization, hashing, and paragraph/heading chunking."""
 
 from __future__ import annotations
 
@@ -10,18 +10,17 @@ _TOKEN_RE = re.compile(r"[a-z0-9]+(?:[-_][a-z0-9]+)*")
 _HEADING_SPLIT_RE = re.compile(r"\n(?=#+\s)")
 
 
-def normalize_vi(text: str) -> str:
-    """Normalize case and strip Vietnamese diacritics for lexical retrieval."""
+def normalize_text(text: str) -> str:
+    """Normalize case and fold diacritics for consistent lexical retrieval."""
     normalized = unicodedata.normalize("NFKC", text)
-    normalized = normalized.replace("đ", "d").replace("Đ", "d")
     decomposed = unicodedata.normalize("NFD", normalized)
     stripped = "".join(ch for ch in decomposed if unicodedata.category(ch) != "Mn")
     return stripped.lower()
 
 
-def tokenize_vi(text: str) -> list[str]:
-    """Tokenize normalized Vietnamese/alphanumeric text into unigrams."""
-    norm = normalize_vi(text)
+def tokenize_text(text: str) -> list[str]:
+    """Tokenize normalized alphanumeric text into unigrams."""
+    norm = normalize_text(text)
     tokens: list[str] = []
     for tok in _TOKEN_RE.findall(norm):
         tokens.append(tok)
@@ -34,8 +33,8 @@ def tokenize_vi(text: str) -> list[str]:
 
 
 def tokenize_bm25(text: str) -> list[str]:
-    """Emit unigrams plus adjacent bigrams so Vietnamese 2-syllable compounds match accurately."""
-    unigrams = tokenize_vi(text)
+    """Emit unigrams plus adjacent bigrams so multi-word policy phrases match accurately."""
+    unigrams = tokenize_text(text)
     if len(unigrams) < 2:
         return unigrams
     bigrams = [f"{unigrams[i]}_{unigrams[i + 1]}" for i in range(len(unigrams) - 1)]

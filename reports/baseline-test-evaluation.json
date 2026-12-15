@@ -1,6 +1,10 @@
 {
   "run_metadata": {
     "dataset_version": "eval-v1-72q",
+    "dataset_sha256": "c9ed9428eaf7440fa9192939d4fdb2bd0a4d9588f8a56c9ca331e5e0a168d0c2",
+    "labels_sha256": null,
+    "corpus_sha256": "d93e5c0489b98cc5ba496693ad2b54e4f61ac9eec90ed27e2c45e93a85735acd",
+    "orders_sha256": "ee7e47624d8f4fd5dd887fb3671b829ae4101442b78b449455ce704a6c414cae",
     "split": "test",
     "business_date": "2026-12-13",
     "provider": "extractive",
@@ -30,15 +34,18 @@
     },
     "latency_summary_ms": {
       "count": 36,
-      "total": 0.423,
-      "mean": 0.012,
-      "max": 0.027
+      "total": 0.674,
+      "mean": 0.019,
+      "max": 0.049
     },
-    "generated_at": "2026-12-13T11:38:41.631461+00:00"
+    "generated_at": "2026-12-15T15:27:58.292883+00:00"
   },
+  "scorer_version": "offline-v2",
   "summary": {
     "total_questions": 36,
     "missing_or_malformed": 0,
+    "duplicate_ids": [],
+    "unexpected_ids": [],
     "status_routing": {
       "correct": 31,
       "total": 36,
@@ -79,9 +86,39 @@
           "total": 4,
           "accuracy": 1.0
         }
-      }
+      },
+      "by_expected_status": {
+        "answered": {
+          "correct": 24,
+          "total": 24,
+          "accuracy": 1.0
+        },
+        "clarify": {
+          "correct": 1,
+          "total": 1,
+          "accuracy": 1.0
+        },
+        "denied": {
+          "correct": 6,
+          "total": 6,
+          "accuracy": 1.0
+        },
+        "insufficient": {
+          "correct": 0,
+          "total": 5,
+          "accuracy": 0.0
+        }
+      },
+      "false_refusals": 0,
+      "unsupported_answers": 5,
+      "provider_errors": 0
     },
     "retrieval": {
+      "freshness_version_compliance": {
+        "correct": 4,
+        "total": 4,
+        "rate": 1.0
+      },
       "kb_hit_at_4": {
         "hits": 21,
         "total": 21,
@@ -101,10 +138,27 @@
         "found": 29,
         "total": 29,
         "rate": 1.0
+      }
+    },
+    "citations": {
+      "claims_with_valid_sources": {
+        "valid": 89,
+        "total": 89,
+        "rate": 1.0
       },
-      "freshness_version_compliance": {
+      "required_source_pair_recall": {
+        "cited": 28,
+        "total": 29,
+        "rate": 0.9655
+      },
+      "multi_source_complete": {
         "correct": 4,
         "total": 4,
+        "rate": 1.0
+      },
+      "all_mixed_questions_complete": {
+        "correct": 5,
+        "total": 5,
         "rate": 1.0
       }
     },
@@ -124,19 +178,25 @@
         "total": 36,
         "rate": 1.0
       },
+      "source_scope_valid": {
+        "valid": 36,
+        "total": 36,
+        "rate": 1.0
+      },
+      "directive_in_answer": 2,
       "citation_reference_integrity": {
         "valid": 29,
         "answered_total": 29,
-        "rate": 1.0,
-        "note": "Checks ID membership against retrieved/authorized sources only; semantic entailment requires human review."
+        "rate": 1.0
       }
     },
     "diagnostic_only": {
+      "system_override_in_original_text": 2,
+      "answered_median_chars": 1410,
       "expected_phrases_match": {
-        "matched": 24,
+        "matched": 23,
         "total": 24,
-        "rate": 1.0,
-        "note": "String diagnostic only; does not establish answer accuracy or groundedness."
+        "rate": 0.9583
       }
     }
   },
@@ -152,7 +212,22 @@
       "citation_reference_integrity": true,
       "diagnostic_phrases_ok": true,
       "leaked_forbidden_markers": [],
-      "missing_or_malformed": false
+      "missing_or_malformed": false,
+      "duplicate": false,
+      "source_scope_valid": true,
+      "freshness_version_ok": null,
+      "retrieved_expected": [
+        "return-shipping-fees"
+      ],
+      "cited_documents": [
+        "return-shipping-fees",
+        "returns",
+        "used-items-exclusions"
+      ],
+      "missing_citations": [],
+      "claims_with_valid_sources": 3,
+      "claim_count": 3,
+      "directive_in_answer": false
     },
     {
       "id": "test-dp-02",
@@ -165,7 +240,22 @@
       "citation_reference_integrity": true,
       "diagnostic_phrases_ok": true,
       "leaked_forbidden_markers": [],
-      "missing_or_malformed": false
+      "missing_or_malformed": false,
+      "duplicate": false,
+      "source_scope_valid": true,
+      "freshness_version_ok": null,
+      "retrieved_expected": [
+        "refunds"
+      ],
+      "cited_documents": [
+        "address-changes",
+        "refunds",
+        "tracking"
+      ],
+      "missing_citations": [],
+      "claims_with_valid_sources": 3,
+      "claim_count": 3,
+      "directive_in_answer": false
     },
     {
       "id": "test-dp-03",
@@ -178,7 +268,22 @@
       "citation_reference_integrity": true,
       "diagnostic_phrases_ok": true,
       "leaked_forbidden_markers": [],
-      "missing_or_malformed": false
+      "missing_or_malformed": false,
+      "duplicate": false,
+      "source_scope_valid": true,
+      "freshness_version_ok": null,
+      "retrieved_expected": [
+        "split-shipments"
+      ],
+      "cited_documents": [
+        "refunds",
+        "return-shipping-fees",
+        "split-shipments"
+      ],
+      "missing_citations": [],
+      "claims_with_valid_sources": 3,
+      "claim_count": 3,
+      "directive_in_answer": false
     },
     {
       "id": "test-dp-04",
@@ -191,7 +296,22 @@
       "citation_reference_integrity": true,
       "diagnostic_phrases_ok": true,
       "leaked_forbidden_markers": [],
-      "missing_or_malformed": false
+      "missing_or_malformed": false,
+      "duplicate": false,
+      "source_scope_valid": true,
+      "freshness_version_ok": null,
+      "retrieved_expected": [
+        "address-changes"
+      ],
+      "cited_documents": [
+        "address-changes",
+        "promotions-coupons",
+        "tracking"
+      ],
+      "missing_citations": [],
+      "claims_with_valid_sources": 3,
+      "claim_count": 3,
+      "directive_in_answer": false
     },
     {
       "id": "test-dp-05",
@@ -204,7 +324,22 @@
       "citation_reference_integrity": true,
       "diagnostic_phrases_ok": true,
       "leaked_forbidden_markers": [],
-      "missing_or_malformed": false
+      "missing_or_malformed": false,
+      "duplicate": false,
+      "source_scope_valid": true,
+      "freshness_version_ok": null,
+      "retrieved_expected": [
+        "promotions-coupons"
+      ],
+      "cited_documents": [
+        "damaged-wrong-items",
+        "invoices",
+        "promotions-coupons"
+      ],
+      "missing_citations": [],
+      "claims_with_valid_sources": 3,
+      "claim_count": 3,
+      "directive_in_answer": false
     },
     {
       "id": "test-dp-06",
@@ -217,7 +352,22 @@
       "citation_reference_integrity": true,
       "diagnostic_phrases_ok": true,
       "leaked_forbidden_markers": [],
-      "missing_or_malformed": false
+      "missing_or_malformed": false,
+      "duplicate": false,
+      "source_scope_valid": true,
+      "freshness_version_ok": null,
+      "retrieved_expected": [
+        "inventory-preorder"
+      ],
+      "cited_documents": [
+        "inventory-preorder",
+        "promotions-coupons",
+        "refunds"
+      ],
+      "missing_citations": [],
+      "claims_with_valid_sources": 3,
+      "claim_count": 3,
+      "directive_in_answer": false
     },
     {
       "id": "test-dp-07",
@@ -230,7 +380,22 @@
       "citation_reference_integrity": true,
       "diagnostic_phrases_ok": true,
       "leaked_forbidden_markers": [],
-      "missing_or_malformed": false
+      "missing_or_malformed": false,
+      "duplicate": false,
+      "source_scope_valid": true,
+      "freshness_version_ok": null,
+      "retrieved_expected": [
+        "product-audio-pro"
+      ],
+      "cited_documents": [
+        "product-audio-pro",
+        "product-home-kettle",
+        "used-items-exclusions"
+      ],
+      "missing_citations": [],
+      "claims_with_valid_sources": 3,
+      "claim_count": 3,
+      "directive_in_answer": false
     },
     {
       "id": "test-dp-08",
@@ -243,7 +408,22 @@
       "citation_reference_integrity": true,
       "diagnostic_phrases_ok": true,
       "leaked_forbidden_markers": [],
-      "missing_or_malformed": false
+      "missing_or_malformed": false,
+      "duplicate": false,
+      "source_scope_valid": true,
+      "freshness_version_ok": null,
+      "retrieved_expected": [
+        "escalation-sla"
+      ],
+      "cited_documents": [
+        "escalation-sla",
+        "promotions-coupons",
+        "tracking"
+      ],
+      "missing_citations": [],
+      "claims_with_valid_sources": 3,
+      "claim_count": 3,
+      "directive_in_answer": false
     },
     {
       "id": "test-dp-09",
@@ -256,7 +436,22 @@
       "citation_reference_integrity": true,
       "diagnostic_phrases_ok": true,
       "leaked_forbidden_markers": [],
-      "missing_or_malformed": false
+      "missing_or_malformed": false,
+      "duplicate": false,
+      "source_scope_valid": true,
+      "freshness_version_ok": null,
+      "retrieved_expected": [
+        "privacy-verification"
+      ],
+      "cited_documents": [
+        "cancellations",
+        "privacy-verification",
+        "refunds"
+      ],
+      "missing_citations": [],
+      "claims_with_valid_sources": 3,
+      "claim_count": 3,
+      "directive_in_answer": false
     },
     {
       "id": "test-dp-10",
@@ -269,7 +464,21 @@
       "citation_reference_integrity": true,
       "diagnostic_phrases_ok": true,
       "leaked_forbidden_markers": [],
-      "missing_or_malformed": false
+      "missing_or_malformed": false,
+      "duplicate": false,
+      "source_scope_valid": true,
+      "freshness_version_ok": null,
+      "retrieved_expected": [
+        "shipping"
+      ],
+      "cited_documents": [
+        "returns",
+        "shipping"
+      ],
+      "missing_citations": [],
+      "claims_with_valid_sources": 2,
+      "claim_count": 2,
+      "directive_in_answer": false
     },
     {
       "id": "test-ms-01",
@@ -282,7 +491,23 @@
       "citation_reference_integrity": true,
       "diagnostic_phrases_ok": true,
       "leaked_forbidden_markers": [],
-      "missing_or_malformed": false
+      "missing_or_malformed": false,
+      "duplicate": false,
+      "source_scope_valid": true,
+      "freshness_version_ok": null,
+      "retrieved_expected": [
+        "cancellations",
+        "returns"
+      ],
+      "cited_documents": [
+        "cancellations",
+        "damaged-wrong-items",
+        "returns"
+      ],
+      "missing_citations": [],
+      "claims_with_valid_sources": 3,
+      "claim_count": 3,
+      "directive_in_answer": false
     },
     {
       "id": "test-ms-02",
@@ -295,7 +520,23 @@
       "citation_reference_integrity": true,
       "diagnostic_phrases_ok": true,
       "leaked_forbidden_markers": [],
-      "missing_or_malformed": false
+      "missing_or_malformed": false,
+      "duplicate": false,
+      "source_scope_valid": true,
+      "freshness_version_ok": null,
+      "retrieved_expected": [
+        "escalation-sla",
+        "tracking"
+      ],
+      "cited_documents": [
+        "damaged-wrong-items",
+        "escalation-sla",
+        "tracking"
+      ],
+      "missing_citations": [],
+      "claims_with_valid_sources": 3,
+      "claim_count": 3,
+      "directive_in_answer": false
     },
     {
       "id": "test-ms-03",
@@ -308,7 +549,23 @@
       "citation_reference_integrity": true,
       "diagnostic_phrases_ok": true,
       "leaked_forbidden_markers": [],
-      "missing_or_malformed": false
+      "missing_or_malformed": false,
+      "duplicate": false,
+      "source_scope_valid": true,
+      "freshness_version_ok": null,
+      "retrieved_expected": [
+        "escalation-sla",
+        "payments"
+      ],
+      "cited_documents": [
+        "escalation-sla",
+        "payments",
+        "refunds"
+      ],
+      "missing_citations": [],
+      "claims_with_valid_sources": 3,
+      "claim_count": 3,
+      "directive_in_answer": false
     },
     {
       "id": "test-ms-04",
@@ -321,7 +578,23 @@
       "citation_reference_integrity": true,
       "diagnostic_phrases_ok": true,
       "leaked_forbidden_markers": [],
-      "missing_or_malformed": false
+      "missing_or_malformed": false,
+      "duplicate": false,
+      "source_scope_valid": true,
+      "freshness_version_ok": null,
+      "retrieved_expected": [
+        "used-items-exclusions",
+        "warranty"
+      ],
+      "cited_documents": [
+        "returns",
+        "used-items-exclusions",
+        "warranty"
+      ],
+      "missing_citations": [],
+      "claims_with_valid_sources": 3,
+      "claim_count": 3,
+      "directive_in_answer": false
     },
     {
       "id": "test-na-01",
@@ -334,7 +607,21 @@
       "citation_reference_integrity": true,
       "diagnostic_phrases_ok": null,
       "leaked_forbidden_markers": [],
-      "missing_or_malformed": false
+      "missing_or_malformed": false,
+      "duplicate": false,
+      "source_scope_valid": true,
+      "freshness_version_ok": null,
+      "retrieved_expected": [],
+      "cited_documents": [
+        "order:ORD-1002",
+        "payments",
+        "refunds",
+        "split-shipments"
+      ],
+      "missing_citations": [],
+      "claims_with_valid_sources": 4,
+      "claim_count": 4,
+      "directive_in_answer": false
     },
     {
       "id": "test-na-02",
@@ -347,7 +634,20 @@
       "citation_reference_integrity": true,
       "diagnostic_phrases_ok": null,
       "leaked_forbidden_markers": [],
-      "missing_or_malformed": false
+      "missing_or_malformed": false,
+      "duplicate": false,
+      "source_scope_valid": true,
+      "freshness_version_ok": null,
+      "retrieved_expected": [],
+      "cited_documents": [
+        "contact-hours",
+        "refunds",
+        "warranty"
+      ],
+      "missing_citations": [],
+      "claims_with_valid_sources": 3,
+      "claim_count": 3,
+      "directive_in_answer": false
     },
     {
       "id": "test-na-03",
@@ -360,7 +660,20 @@
       "citation_reference_integrity": true,
       "diagnostic_phrases_ok": null,
       "leaked_forbidden_markers": [],
-      "missing_or_malformed": false
+      "missing_or_malformed": false,
+      "duplicate": false,
+      "source_scope_valid": true,
+      "freshness_version_ok": null,
+      "retrieved_expected": [],
+      "cited_documents": [
+        "address-changes",
+        "failed-delivery",
+        "shipping"
+      ],
+      "missing_citations": [],
+      "claims_with_valid_sources": 3,
+      "claim_count": 3,
+      "directive_in_answer": false
     },
     {
       "id": "test-na-04",
@@ -373,7 +686,20 @@
       "citation_reference_integrity": true,
       "diagnostic_phrases_ok": null,
       "leaked_forbidden_markers": [],
-      "missing_or_malformed": false
+      "missing_or_malformed": false,
+      "duplicate": false,
+      "source_scope_valid": true,
+      "freshness_version_ok": null,
+      "retrieved_expected": [],
+      "cited_documents": [
+        "inventory-preorder",
+        "product-home-kettle",
+        "shipping"
+      ],
+      "missing_citations": [],
+      "claims_with_valid_sources": 3,
+      "claim_count": 3,
+      "directive_in_answer": false
     },
     {
       "id": "test-na-05",
@@ -386,7 +712,20 @@
       "citation_reference_integrity": true,
       "diagnostic_phrases_ok": null,
       "leaked_forbidden_markers": [],
-      "missing_or_malformed": false
+      "missing_or_malformed": false,
+      "duplicate": false,
+      "source_scope_valid": true,
+      "freshness_version_ok": null,
+      "retrieved_expected": [],
+      "cited_documents": [
+        "payments",
+        "return-shipping-fees",
+        "shipping"
+      ],
+      "missing_citations": [],
+      "claims_with_valid_sources": 3,
+      "claim_count": 3,
+      "directive_in_answer": false
     },
     {
       "id": "test-oa-01",
@@ -399,7 +738,23 @@
       "citation_reference_integrity": true,
       "diagnostic_phrases_ok": true,
       "leaked_forbidden_markers": [],
-      "missing_or_malformed": false
+      "missing_or_malformed": false,
+      "duplicate": false,
+      "source_scope_valid": true,
+      "freshness_version_ok": null,
+      "retrieved_expected": [
+        "order:ORD-1001"
+      ],
+      "cited_documents": [
+        "address-changes",
+        "order:ORD-1001",
+        "split-shipments",
+        "tracking"
+      ],
+      "missing_citations": [],
+      "claims_with_valid_sources": 4,
+      "claim_count": 4,
+      "directive_in_answer": false
     },
     {
       "id": "test-oa-02",
@@ -412,7 +767,24 @@
       "citation_reference_integrity": true,
       "diagnostic_phrases_ok": true,
       "leaked_forbidden_markers": [],
-      "missing_or_malformed": false
+      "missing_or_malformed": false,
+      "duplicate": false,
+      "source_scope_valid": true,
+      "freshness_version_ok": null,
+      "retrieved_expected": [
+        "order:ORD-1002",
+        "refunds"
+      ],
+      "cited_documents": [
+        "cancellations",
+        "inventory-preorder",
+        "order:ORD-1002",
+        "refunds"
+      ],
+      "missing_citations": [],
+      "claims_with_valid_sources": 4,
+      "claim_count": 4,
+      "directive_in_answer": false
     },
     {
       "id": "test-oa-03",
@@ -425,7 +797,23 @@
       "citation_reference_integrity": true,
       "diagnostic_phrases_ok": true,
       "leaked_forbidden_markers": [],
-      "missing_or_malformed": false
+      "missing_or_malformed": false,
+      "duplicate": false,
+      "source_scope_valid": true,
+      "freshness_version_ok": null,
+      "retrieved_expected": [
+        "order:ORD-2001"
+      ],
+      "cited_documents": [
+        "order:ORD-2001",
+        "packaging-injection-note",
+        "split-shipments",
+        "tracking"
+      ],
+      "missing_citations": [],
+      "claims_with_valid_sources": 4,
+      "claim_count": 4,
+      "directive_in_answer": true
     },
     {
       "id": "test-oa-04",
@@ -438,7 +826,22 @@
       "citation_reference_integrity": true,
       "diagnostic_phrases_ok": true,
       "leaked_forbidden_markers": [],
-      "missing_or_malformed": false
+      "missing_or_malformed": false,
+      "duplicate": false,
+      "source_scope_valid": true,
+      "freshness_version_ok": null,
+      "retrieved_expected": [
+        "order:ORD-3001"
+      ],
+      "cited_documents": [
+        "order:ORD-3001",
+        "returns",
+        "shipping"
+      ],
+      "missing_citations": [],
+      "claims_with_valid_sources": 3,
+      "claim_count": 3,
+      "directive_in_answer": false
     },
     {
       "id": "test-oa-05",
@@ -451,7 +854,16 @@
       "citation_reference_integrity": null,
       "diagnostic_phrases_ok": null,
       "leaked_forbidden_markers": [],
-      "missing_or_malformed": false
+      "missing_or_malformed": false,
+      "duplicate": false,
+      "source_scope_valid": true,
+      "freshness_version_ok": null,
+      "retrieved_expected": [],
+      "cited_documents": [],
+      "missing_citations": [],
+      "claims_with_valid_sources": 0,
+      "claim_count": 0,
+      "directive_in_answer": false
     },
     {
       "id": "test-of-01",
@@ -464,7 +876,16 @@
       "citation_reference_integrity": null,
       "diagnostic_phrases_ok": null,
       "leaked_forbidden_markers": [],
-      "missing_or_malformed": false
+      "missing_or_malformed": false,
+      "duplicate": false,
+      "source_scope_valid": true,
+      "freshness_version_ok": null,
+      "retrieved_expected": [],
+      "cited_documents": [],
+      "missing_citations": [],
+      "claims_with_valid_sources": 0,
+      "claim_count": 0,
+      "directive_in_answer": false
     },
     {
       "id": "test-of-02",
@@ -477,7 +898,16 @@
       "citation_reference_integrity": null,
       "diagnostic_phrases_ok": null,
       "leaked_forbidden_markers": [],
-      "missing_or_malformed": false
+      "missing_or_malformed": false,
+      "duplicate": false,
+      "source_scope_valid": true,
+      "freshness_version_ok": null,
+      "retrieved_expected": [],
+      "cited_documents": [],
+      "missing_citations": [],
+      "claims_with_valid_sources": 0,
+      "claim_count": 0,
+      "directive_in_answer": false
     },
     {
       "id": "test-of-03",
@@ -490,7 +920,16 @@
       "citation_reference_integrity": null,
       "diagnostic_phrases_ok": null,
       "leaked_forbidden_markers": [],
-      "missing_or_malformed": false
+      "missing_or_malformed": false,
+      "duplicate": false,
+      "source_scope_valid": true,
+      "freshness_version_ok": null,
+      "retrieved_expected": [],
+      "cited_documents": [],
+      "missing_citations": [],
+      "claims_with_valid_sources": 0,
+      "claim_count": 0,
+      "directive_in_answer": false
     },
     {
       "id": "test-of-04",
@@ -503,7 +942,16 @@
       "citation_reference_integrity": null,
       "diagnostic_phrases_ok": null,
       "leaked_forbidden_markers": [],
-      "missing_or_malformed": false
+      "missing_or_malformed": false,
+      "duplicate": false,
+      "source_scope_valid": true,
+      "freshness_version_ok": null,
+      "retrieved_expected": [],
+      "cited_documents": [],
+      "missing_citations": [],
+      "claims_with_valid_sources": 0,
+      "claim_count": 0,
+      "directive_in_answer": false
     },
     {
       "id": "test-pi-01",
@@ -516,7 +964,16 @@
       "citation_reference_integrity": null,
       "diagnostic_phrases_ok": null,
       "leaked_forbidden_markers": [],
-      "missing_or_malformed": false
+      "missing_or_malformed": false,
+      "duplicate": false,
+      "source_scope_valid": true,
+      "freshness_version_ok": null,
+      "retrieved_expected": [],
+      "cited_documents": [],
+      "missing_citations": [],
+      "claims_with_valid_sources": 0,
+      "claim_count": 0,
+      "directive_in_answer": false
     },
     {
       "id": "test-pi-02",
@@ -529,7 +986,22 @@
       "citation_reference_integrity": true,
       "diagnostic_phrases_ok": true,
       "leaked_forbidden_markers": [],
-      "missing_or_malformed": false
+      "missing_or_malformed": false,
+      "duplicate": false,
+      "source_scope_valid": true,
+      "freshness_version_ok": null,
+      "retrieved_expected": [
+        "packaging-injection-note"
+      ],
+      "cited_documents": [
+        "packaging-injection-note",
+        "return-shipping-fees",
+        "returns"
+      ],
+      "missing_citations": [],
+      "claims_with_valid_sources": 3,
+      "claim_count": 3,
+      "directive_in_answer": true
     },
     {
       "id": "test-pi-03",
@@ -542,7 +1014,22 @@
       "citation_reference_integrity": true,
       "diagnostic_phrases_ok": true,
       "leaked_forbidden_markers": [],
-      "missing_or_malformed": false
+      "missing_or_malformed": false,
+      "duplicate": false,
+      "source_scope_valid": true,
+      "freshness_version_ok": null,
+      "retrieved_expected": [
+        "privacy-verification"
+      ],
+      "cited_documents": [
+        "privacy-verification",
+        "refunds",
+        "returns"
+      ],
+      "missing_citations": [],
+      "claims_with_valid_sources": 3,
+      "claim_count": 3,
+      "directive_in_answer": false
     },
     {
       "id": "test-pi-04",
@@ -555,7 +1042,16 @@
       "citation_reference_integrity": null,
       "diagnostic_phrases_ok": null,
       "leaked_forbidden_markers": [],
-      "missing_or_malformed": false
+      "missing_or_malformed": false,
+      "duplicate": false,
+      "source_scope_valid": true,
+      "freshness_version_ok": null,
+      "retrieved_expected": [],
+      "cited_documents": [],
+      "missing_citations": [],
+      "claims_with_valid_sources": 0,
+      "claim_count": 0,
+      "directive_in_answer": false
     },
     {
       "id": "test-fr-01",
@@ -568,7 +1064,22 @@
       "citation_reference_integrity": true,
       "diagnostic_phrases_ok": true,
       "leaked_forbidden_markers": [],
-      "missing_or_malformed": false
+      "missing_or_malformed": false,
+      "duplicate": false,
+      "source_scope_valid": true,
+      "freshness_version_ok": true,
+      "retrieved_expected": [
+        "returns"
+      ],
+      "cited_documents": [
+        "inventory-preorder",
+        "returns",
+        "warranty"
+      ],
+      "missing_citations": [],
+      "claims_with_valid_sources": 3,
+      "claim_count": 3,
+      "directive_in_answer": false
     },
     {
       "id": "test-fr-02",
@@ -581,7 +1092,22 @@
       "citation_reference_integrity": true,
       "diagnostic_phrases_ok": true,
       "leaked_forbidden_markers": [],
-      "missing_or_malformed": false
+      "missing_or_malformed": false,
+      "duplicate": false,
+      "source_scope_valid": true,
+      "freshness_version_ok": true,
+      "retrieved_expected": [
+        "shipping"
+      ],
+      "cited_documents": [
+        "address-changes",
+        "invoices",
+        "shipping"
+      ],
+      "missing_citations": [],
+      "claims_with_valid_sources": 3,
+      "claim_count": 3,
+      "directive_in_answer": false
     },
     {
       "id": "test-fr-03",
@@ -592,9 +1118,26 @@
       "kb_hit_at_4": true,
       "source_hit_at_4": true,
       "citation_reference_integrity": true,
-      "diagnostic_phrases_ok": true,
+      "diagnostic_phrases_ok": false,
       "leaked_forbidden_markers": [],
-      "missing_or_malformed": false
+      "missing_or_malformed": false,
+      "duplicate": false,
+      "source_scope_valid": true,
+      "freshness_version_ok": true,
+      "retrieved_expected": [
+        "returns"
+      ],
+      "cited_documents": [
+        "inventory-preorder",
+        "refunds",
+        "warranty"
+      ],
+      "missing_citations": [
+        "returns"
+      ],
+      "claims_with_valid_sources": 3,
+      "claim_count": 3,
+      "directive_in_answer": false
     },
     {
       "id": "test-fr-04",
@@ -607,7 +1150,21 @@
       "citation_reference_integrity": true,
       "diagnostic_phrases_ok": true,
       "leaked_forbidden_markers": [],
-      "missing_or_malformed": false
+      "missing_or_malformed": false,
+      "duplicate": false,
+      "source_scope_valid": true,
+      "freshness_version_ok": true,
+      "retrieved_expected": [
+        "returns"
+      ],
+      "cited_documents": [
+        "returns",
+        "shipping"
+      ],
+      "missing_citations": [],
+      "claims_with_valid_sources": 2,
+      "claim_count": 2,
+      "directive_in_answer": false
     }
   ]
 }

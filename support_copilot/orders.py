@@ -8,23 +8,24 @@ import sqlite3
 
 from .db import utc_now_iso
 from .models import OrderItem, OrderLookupResult, OrderSnapshot, Principal
-from .text_utils import normalize_vi
+from .text_utils import normalize_text
 
-_ORDER_ID_RE = re.compile(r"\bORD-\d+\b", re.IGNORECASE)
+# Scan the whole pasted token before accepting any digits. A trailing question
+# mark is punctuation only after a complete demo identifier (e.g. ORD-1001?).
+_ORDER_TOKEN = re.compile(r"\bORD-[\w?*#•…-]*", re.IGNORECASE)
+_ORDER_ID_RE = re.compile(r"ORD-[0-9]{4,}", re.IGNORECASE)
 
 _ORDER_INTENT_HINTS = (
-    "don cua toi",
-    "don hang cua toi",
-    "don hang cua em",
-    "don hang cua khach",
-    "don toi",
-    "kiem tra don",
-    "tra cuu don",
-    "tra don",
-    "giao den dau",
-    "cho toi xem ma van don",
     "my order",
     "check order",
+    "check the order",
+    "look up order",
+    "look up the order",
+    "where is my order",
+    "where my order is",
+    "track my order",
+    "status of my order",
+    "my delivery date",
 )
 
 # Allowlisted read-only columns ONLY — never selects shipping_address, customer_email, payment_last4.
@@ -37,20 +38,29 @@ WHERE order_id = ?
 """
 
 
-def extract_order_ids(text: str) -> list[str]:
-    """Extract unique normalized ORD-xxxx identifiers in order of appearance."""
+def _parse_order_ids(text: str) -> tuple[list[str], bool]:
     seen: list[str] = []
-    for match in _ORDER_ID_RE.findall(text):
-        upper = match.upper()
-        if upper not in seen:
-            seen.append(upper)
-    return seen
+    incomplete = False
+    for token in _ORDER_TOKEN.findall(text):
+        code = token.removesuffix("?").upper()
+        if not _ORDER_ID_RE.fullmatch(code):
+            incomplete = True
+        elif code not in seen:
+            seen.append(code)
+    return seen, incomplete
+
+
+def extract_order_ids(text: str) -> list[str]:
+    """Extract unique complete identifiers in order of appearance."""
+    return _parse_order_ids(text)[0]
 
 
 def has_order_intent(question: str) -> bool:
     """Detect whether a question asks about a customer order even without an ID."""
-    norm = normalize_vi(question)
-    return any(hint in norm for hint in _ORDER_INTENT_HINTS)
+    norm = normalize_text(question)
+    # Do not treat policy/account-data references like "my order data" as an order lookup.
+    cleaned = re.sub(r"\bmy order (?:data|history|records)\b", " ", norm)
+    return any(hint in cleaned for hint in _ORDER_INTENT_HINTS)
 
 
 def resolve_order_routing(
@@ -62,27 +72,27 @@ def resolve_order_routing(
     Returns (action, order_id, clarify_message) where action is 'none', 'clarify', or 'lookup'.
     """
     explicit = explicit_order_id.strip().upper() if explicit_order_id and explicit_order_id.strip() else None
-    text_ids = extract_order_ids(question)
+    text_ids, incomplete = _parse_order_ids(question)
 
-    if explicit and not _ORDER_ID_RE.fullmatch(explicit):
+    if incomplete or (explicit and not _ORDER_ID_RE.fullmatch(explicit)):
         return (
             "clarify",
             None,
-            "Mã đơn hàng không đúng định dạng (ví dụ hợp lệ: ORD-1001). Vui lòng kiểm tra và nhập một mã đơn cụ thể.",
+            "The order ID format is invalid or incomplete. Please provide a single complete order ID.",
         )
 
     if len(text_ids) > 1:
         return (
             "clarify",
             None,
-            f"Câu hỏi có nhiều mã đơn hàng ({', '.join(text_ids)}). Vui lòng chọn một mã đơn duy nhất để tra cứu.",
+            f"Multiple order IDs were found ({', '.join(text_ids)}). Please choose a single order ID to look up.",
         )
 
     if explicit and text_ids and text_ids[0] != explicit:
         return (
             "clarify",
             None,
-            f"Mã đơn trong ô nhập ({explicit}) khác với mã đơn trong câu hỏi ({text_ids[0]}). Vui lòng chọn một mã đơn thống nhất.",
+            f"The order ID in the input field ({explicit}) differs from the order ID in the question ({text_ids[0]}). Please specify one consistent order ID.",
         )
 
     target_id = explicit or (text_ids[0] if text_ids else None)
@@ -93,7 +103,7 @@ def resolve_order_routing(
         return (
             "clarify",
             None,
-            "Vui lòng cung cấp mã đơn hàng cụ thể (ví dụ: ORD-1001) để hệ thống tra cứu đúng đơn của bạn.",
+            "Please provide a specific order ID (for example: ORD-1001) so the system can look up your order.",
         )
 
     return ("none", None, None)
@@ -120,7 +130,7 @@ class OrderRepository:
             return OrderLookupResult(
                 found=False,
                 snapshot=None,
-                error_message="Không tìm thấy đơn hàng được phép xem trong ngữ cảnh hiện tại.",
+                error_message="No accessible order was found in the current support context.",
             )
 
         items = [OrderItem.model_validate(item) for item in json.loads(row["items_json"])]

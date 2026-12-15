@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import json
 import sqlite3
+from collections.abc import Iterator
+from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -164,14 +166,28 @@ def connect_db(db_path: Path) -> sqlite3.Connection:
         check_same_thread=False,
     )
     conn.row_factory = sqlite3.Row
-    conn.execute("PRAGMA journal_mode=WAL;")
     conn.execute("PRAGMA foreign_keys=ON;")
     conn.execute("PRAGMA busy_timeout=5000;")
     return conn
 
 
+@contextmanager
+def write_transaction(conn: sqlite3.Connection) -> Iterator[None]:
+    """Acquire the write lock before reading state, including on a replay."""
+    conn.execute("BEGIN IMMEDIATE;")
+    try:
+        yield
+        conn.execute("COMMIT;")
+    except BaseException:
+        if conn.in_transaction:
+            conn.execute("ROLLBACK;")
+        raise
+
+
 def init_schema(conn: sqlite3.Connection) -> None:
     """Create tables if they do not exist."""
+    # WAL persists on the database file. Only startup needs to set it.
+    conn.execute("PRAGMA journal_mode=WAL;")
     conn.executescript(SCHEMA_SQL)
     now = utc_now_iso()
     conn.execute(

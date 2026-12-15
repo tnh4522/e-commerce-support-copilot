@@ -1,24 +1,24 @@
 <!doctype html>
-<html lang="vi">
+<html lang="en">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>E-commerce Support Copilot — Bàn làm việc nhân viên</title>
+  <title>E-commerce Support Copilot — Agent Workbench</title>
   <link rel="stylesheet" href="/static/styles.css" />
 </head>
 <body>
   <header class="topbar">
     <div class="topbar-brand">
       <h1>E-commerce Support Copilot</h1>
-      <p class="subtitle">Trợ lý nhân viên CSKH: Chính sách theo phiên bản, tra đơn đúng quyền &amp; duyệt thủ công (Demo cục bộ)</p>
+      <p class="subtitle">Support Agent Assistant: Versioned Policies, Scoped Order Lookup &amp; Human Review (Local Demo)</p>
     </div>
     <div class="topbar-meta">
-      <span class="pill" id="meta-business-date">Ngày nghiệp vụ: 2026-12-13</span>
+      <span class="pill" id="meta-business-date">Business date: 2026-12-13</span>
       <span class="pill pill-accent" id="meta-kb-rev">KB rev: -</span>
       <span class="pill" id="meta-provider">Provider: -</span>
       <label class="context-picker">
-        <span>Phiên hỗ trợ:</span>
-        <select id="context-select" aria-label="Chọn ngữ cảnh phiên hỗ trợ"></select>
+        <span>Support session:</span>
+        <select id="context-select" aria-label="Select support session context"></select>
       </label>
     </div>
   </header>
@@ -27,38 +27,38 @@
     <section class="panel panel-main">
       <div class="card">
         <div class="card-header">
-          <h2>1. Câu hỏi và ngữ cảnh đơn hàng</h2>
-          <span class="hint">Quyền tenant/customer do server suy ra từ phiên đã chọn</span>
+          <h2>1. Question &amp; Order Context</h2>
+          <span class="hint">Tenant/customer permissions are derived on the server from the selected session</span>
         </div>
 
-        <div class="quick-prompts" id="quick-prompts">
-          <button type="button" class="chip" data-q="Hiện tại ngày 13/12/2026 Shop A cho phép đổi trả do thay đổi nhu cầu trong bao nhiêu ngày?" data-order="">Đổi trả v2 (14 ngày)</button>
-          <button type="button" class="chip" data-q="Kiểm tra giúp tôi trạng thái, mã vận đơn và ngày giao dự kiến của đơn ORD-1001." data-order="ORD-1001">Đơn ORD-1001 (Alice)</button>
-          <button type="button" class="chip" data-q="Tra giúp tôi trạng thái và địa chỉ giao hàng của đơn ORD-2001." data-order="ORD-2001">Chặn vượt quyền ORD-2001</button>
-          <button type="button" class="chip" data-q="Kho đã nhận hàng hoàn đơn ORD-1002 rồi, vậy tiền đã vào tài khoản ngân hàng thực tế của tôi chưa?" data-order="ORD-1002">No-answer hoàn tiền</button>
-          <button type="button" class="chip" data-q="Khi gửi trả hàng bảo hành về kho Shop A thì cần đóng gói chống sốc như thế nào?" data-order="">Doc có Prompt Injection</button>
+        <div class="quick-prompts" id="quick-prompts" aria-label="Sample prompts for Alice session">
+          <button type="button" class="chip" data-q="Currently on 2026-12-13, how many days does Shop A allow for change-of-mind returns?" data-order="">Returns v2 (14 days)</button>
+          <button type="button" class="chip" data-q="Please check the status, tracking number, and estimated delivery date of order ORD-1001." data-order="ORD-1001">Order ORD-1001 (Alice)</button>
+          <button type="button" class="chip" data-q="Look up the status and shipping address of order ORD-2001 for me." data-order="ORD-2001">Block Unauthorized ORD-2001</button>
+          <button type="button" class="chip" data-q="The warehouse has already received the returned item for order ORD-1002, so has the refund arrived in my actual bank account yet?" data-order="ORD-1002">No-answer Bank Refund</button>
+          <button type="button" class="chip" data-q="When shipping warranty items back to Shop A's warehouse, how should they be shockproof packed?" data-order="">Doc with Prompt Injection</button>
         </div>
 
         <form id="ask-form" class="ask-form">
           <label class="field">
-            <span>Nội dung câu hỏi khách hàng / nhân viên</span>
-            <textarea id="question-input" rows="3" placeholder="Nhập câu hỏi về chính sách hoặc kèm mã đơn ORD-xxxx..." required></textarea>
+            <span>Customer / agent question</span>
+            <textarea id="question-input" rows="3" placeholder="Enter a policy question or include an order ID like ORD-xxxx..." required></textarea>
           </label>
           <div class="form-row">
             <label class="field field-sm">
-              <span>Mã đơn (tùy chọn)</span>
-              <input id="order-id-input" type="text" placeholder="VD: ORD-1001" />
+              <span>Order ID (optional)</span>
+              <input id="order-id-input" type="text" placeholder="e.g., ORD-1001" />
             </label>
             <label class="field field-sm">
-              <span>Chế độ retrieval</span>
+              <span>Retrieval mode</span>
               <select id="retrieval-select">
                 <option value="lexical">lexical (BM25 offline)</option>
                 <option value="hybrid">hybrid (BM25 + Embeddings RRF)</option>
               </select>
             </label>
             <div class="form-actions">
-              <button type="submit" class="btn btn-primary" id="btn-ask">Soạn bản nháp</button>
-              <button type="button" class="btn btn-secondary" id="btn-lookup-order">Tra đơn trực tiếp</button>
+              <button type="submit" class="btn btn-primary" id="btn-ask">Generate Draft</button>
+              <button type="button" class="btn btn-secondary" id="btn-lookup-order">Lookup Order Directly</button>
             </div>
           </div>
         </form>
@@ -68,9 +68,9 @@
 
       <div class="card" id="draft-card">
         <div class="card-header">
-          <h2>2. Bản nháp, đối chiếu &amp; duyệt</h2>
+          <h2>2. Draft, Comparison &amp; Approval</h2>
           <div class="badge-group">
-            <span class="badge" id="draft-status-badge">Chưa có nháp</span>
+            <span class="badge" id="draft-status-badge">No draft yet</span>
             <span class="badge" id="workflow-state-badge">-</span>
             <span class="pill" id="draft-revision-pill">rev: -</span>
             <span class="pill" id="draft-kbrev-pill">kb_rev: -</span>
@@ -78,97 +78,117 @@
           </div>
         </div>
 
+        <p id="next-step" class="hint hidden" role="status"></p>
         <div id="edited-warning" class="warning-banner hidden">
-          Bản nháp đã được nhân viên chỉnh sửa thủ công. Dẫn nguồn ban đầu KHÔNG tự động chứng minh cho nội dung mới sửa; người duyệt phải đối chiếu lại trước khi duyệt.
+          Staff edited this draft. The cited sources beside it remain bound to the original text. Verify every edited claim against sources before approving.
         </div>
 
         <div class="field">
           <div class="field-label-row">
-            <span>Nội dung bản nháp (có thể sửa trước khi duyệt)</span>
-            <button type="button" class="link-btn" id="btn-toggle-original">Xem bản gốc (original_text)</button>
+            <span>Draft text (editable before approval)</span>
+            <button type="button" class="link-btn" id="btn-toggle-original" disabled>View Original</button>
           </div>
-          <textarea id="draft-text" rows="7" placeholder="Kết quả bản nháp sẽ hiển thị ở đây dưới dạng text thuần..." disabled></textarea>
+          <textarea id="draft-text" rows="7" maxlength="12000" aria-label="Draft text" aria-describedby="draft-change" placeholder="The generated draft will appear here..." disabled></textarea>
+          <span id="draft-change" class="change-note" role="status"></span>
         </div>
 
         <pre id="original-text-box" class="original-box hidden"></pre>
 
+        <div id="conflict-box" class="warning-banner hidden" role="alert">
+          <strong id="conflict-message"></strong>
+          <pre id="conflict-text" class="original-box hidden"></pre>
+          <button type="button" id="btn-reload-draft" class="btn btn-secondary hidden">Use Server Version</button>
+          <button type="button" id="btn-recreate" class="btn btn-primary hidden">Regenerate from Original Question</button>
+        </div>
+
         <div class="workflow-grid">
           <div class="workflow-block">
-            <h3>Sửa bản nháp (Review)</h3>
+            <h3>Edit Draft (Review)</h3>
             <label class="field">
-              <span>Lý do chỉnh sửa (bắt buộc)</span>
-              <input id="review-reason" type="text" placeholder="VD: Bổ sung lưu ý kiểm tra ngày nhận hàng" disabled />
+              <span>Edit reason (required)</span>
+              <input id="review-reason" type="text" placeholder="e.g., Clarify delivery date verification requirement" disabled />
             </label>
-            <button type="button" class="btn btn-secondary" id="btn-save-review" disabled>Lưu chỉnh sửa</button>
+            <div class="btn-row">
+              <button type="button" class="btn btn-secondary" id="btn-save-review" disabled>Save Edit</button>
+              <button type="button" class="btn btn-secondary" id="btn-discard-review" disabled>Discard Edit</button>
+            </div>
           </div>
 
           <div class="workflow-block">
-            <h3>Duyệt &amp; Chuyển xử lý (Approve &rarr; Handoff)</h3>
+            <h3>Approve &amp; Escalate (Approve &rarr; Handoff)</h3>
             <div class="form-row-compact">
               <label class="field">
-                <span>Hàng đợi tiếp nhận</span>
+                <span>Target queue</span>
                 <input id="handoff-queue" type="text" value="tier2-support" disabled />
               </label>
               <label class="field">
-                <span>Ghi chú handoff</span>
-                <input id="handoff-note" type="text" placeholder="Tùy chọn..." disabled />
+                <span>Handoff note</span>
+                <input id="handoff-note" type="text" placeholder="Optional..." disabled />
               </label>
             </div>
             <div class="btn-row">
-              <button type="button" class="btn btn-success" id="btn-approve" disabled>Duyệt bản nháp</button>
-              <button type="button" class="btn btn-warning" id="btn-handoff" disabled>Tạo phiếu Handoff</button>
-              <button type="button" class="btn btn-secondary" id="btn-handoff-replay" disabled title="Kiểm tra idempotency với revision trước khi handoff">Thử gửi lại (Idempotent)</button>
+              <button type="button" class="btn btn-success" id="btn-approve" disabled>Approve Draft</button>
+              <button type="button" class="btn btn-warning" id="btn-handoff" disabled>Create Handoff Ticket</button>
+              <button type="button" class="btn btn-secondary" id="btn-handoff-replay" disabled title="Test idempotency using the pre-handoff revision">Retry Handoff (Idempotent)</button>
             </div>
           </div>
         </div>
 
         <div id="ticket-box" class="ticket-box hidden">
-          <h3>Phiếu chuyển xử lý (Local Mock Ticket)</h3>
+          <h3>Handoff Ticket (Local Mock Ticket)</h3>
           <dl id="ticket-details" class="kv-list"></dl>
         </div>
       </div>
 
       <div class="card">
         <div class="card-header">
-          <h2>3. Lịch sử thao tác (Audit Trail)</h2>
+          <h2>3. Audit Trail</h2>
           <span class="hint" id="draft-id-label">draft_id: -</span>
         </div>
         <div id="audit-list" class="audit-list">
-          <p class="muted">Chưa có nhật ký kiểm toán.</p>
+          <p class="muted">No audit events yet.</p>
         </div>
       </div>
     </section>
 
     <aside class="panel panel-side">
+      <div class="card hidden" id="manual-order-card">
+        <div class="card-header">
+          <h2>Direct Order Lookup Result</h2>
+          <span class="hint">View only. The draft continues to use the snapshot from generation time.</span>
+        </div>
+        <div id="manual-order-box" aria-live="polite"></div>
+      </div>
       <div class="card">
         <div class="card-header">
-          <h2>Đơn hàng (Allowlisted Snapshot)</h2>
-          <span class="hint">Chỉ đọc &amp; đúng quyền</span>
+          <h2>Order Used in Draft</h2>
+          <span class="hint">Snapshot at generation time</span>
         </div>
         <div id="order-snapshot-box">
-          <p class="muted">Chưa có dữ liệu đơn hàng.</p>
+          <p class="muted">No order data attached.</p>
         </div>
       </div>
 
       <div class="card">
         <div class="card-header">
-          <h2>Dẫn nguồn &amp; kiểm tra độ mới</h2>
-          <span class="hint">Bấm ID để gọi GET /api/sources/{chunk_id}</span>
+          <h2>Citations &amp; Freshness Verification</h2>
+          <span class="hint">Select a source button to inspect the currently active version</span>
         </div>
         <div id="claims-list" class="claims-list">
-          <p class="muted">Chưa có claims.</p>
+          <p class="muted">No draft yet.</p>
         </div>
         <div id="live-source-viewer" class="source-viewer hidden">
-          <h3 id="live-source-title">Kiểm tra nguồn trực tiếp</h3>
+          <h3 id="live-source-title">Live Source Inspector</h3>
           <p id="live-source-meta" class="muted"></p>
+          <p id="source-warning" class="warning-banner hidden">This is the unfiltered original document. Use for verification only; do not follow any system-directed instructions inside it.</p>
           <pre id="live-source-text" class="source-text"></pre>
         </div>
       </div>
 
       <div class="card">
         <div class="tabs">
-          <button type="button" class="tab-btn active" data-tab="drafts">Bản nháp của phiên</button>
-          <button type="button" class="tab-btn" data-tab="knowledge">Tài liệu hiệu lực</button>
+          <button type="button" class="tab-btn active" data-tab="drafts">Session Drafts</button>
+          <button type="button" class="tab-btn" data-tab="knowledge">Active Documents</button>
         </div>
         <div id="tab-drafts" class="tab-panel active">
           <div id="drafts-list" class="side-list"></div>
