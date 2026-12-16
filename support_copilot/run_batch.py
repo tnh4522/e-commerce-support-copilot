@@ -15,11 +15,18 @@ from .db import connect_db, ensure_seeded, utc_now_iso
 from .reporting import git_metadata, report_destination, text_sha256
 from .service import SupportCopilotService
 
-DATASET_VERSION = "eval-v1-72q"
+DATASET_VERSION = "eval-v2-72q"
+PHRASES_PATH = DEFAULT_EVAL_PATH.with_suffix(".phrases-v2.jsonl")
 HOLDOUT_PATH = DEFAULT_EVAL_PATH.with_name("holdout-v1-24q.jsonl")
 WEEK5_PATH = DEFAULT_EVAL_PATH.with_name("holdout-v2-24q.jsonl")
 WEEK6_PATH = DEFAULT_EVAL_PATH.with_name("holdout-v3-24q.jsonl")
-CONFIRMATION_PATH = DEFAULT_EVAL_PATH.with_name("holdout-v4-24q.jsonl")
+RC3_PATH = DEFAULT_EVAL_PATH.with_name("holdout-v4-24q.jsonl")
+WEEK7_PATH = DEFAULT_EVAL_PATH.with_name("holdout-v5-24q.jsonl")
+RC4_PATH = DEFAULT_EVAL_PATH.with_name("holdout-v6-24q.jsonl")
+WEEK8_PATH = DEFAULT_EVAL_PATH.with_name("holdout-v7-24q.jsonl")
+RECHECK_PATH = DEFAULT_EVAL_PATH.with_name("holdout-v8-24q.jsonl")
+CONFIRMATION_PATH = DEFAULT_EVAL_PATH.with_name("holdout-v9-24q.jsonl")
+REGRESSION_PATHS = (HOLDOUT_PATH, WEEK5_PATH, WEEK6_PATH, RC3_PATH, WEEK7_PATH, RC4_PATH, WEEK8_PATH, RECHECK_PATH)
 
 
 def _read_unique(path: Path) -> dict[str, dict[str, Any]]:
@@ -34,11 +41,29 @@ def _read_unique(path: Path) -> dict[str, dict[str, Any]]:
     return rows
 
 
+def evaluation_labels(eval_path: Path) -> Path | None:
+    if eval_path.resolve() == DEFAULT_EVAL_PATH.resolve():
+        return PHRASES_PATH
+    labels = eval_path.with_suffix(".labels.jsonl")
+    return labels if labels.is_file() else None
+
+
 def load_eval_questions(eval_path: Path, split: str = "all", *, with_labels: bool = True) -> list[dict[str, Any]]:
     """Only scoring joins a separate label file. Original inline datasets still work."""
     rows = _read_unique(eval_path)
-    label_path = eval_path.with_suffix(".labels.jsonl")
-    if with_labels and label_path.exists():
+    label_path = evaluation_labels(eval_path) if with_labels else None
+    if label_path == PHRASES_PATH:
+        # The original inline v1 labels remain available for archived predictions.
+        # Only the phrase diagnostic can change, never inputs, routing or scope.
+        for key, patch in _read_unique(label_path).items():
+            phrases = patch.get("expected_phrases")
+            if (set(patch) != {"id", "replaces", "expected_phrases"}
+                    or key not in rows or rows[key].get("expected_phrases") != patch["replaces"]
+                    or not isinstance(phrases, list) or not phrases
+                    or not all(isinstance(p, str) and p.strip() for p in phrases)):
+                raise ValueError(f"Invalid phrase correction: {key}")
+            rows[key]["expected_phrases"] = phrases
+    elif label_path:
         labels = _read_unique(label_path)
         if labels.keys() != rows.keys():
             raise ValueError("Question and label IDs must match exactly")
@@ -64,15 +89,15 @@ def run_batch_predictions(
     target_eval = eval_path or settings.eval_path
     questions = load_eval_questions(target_eval, split=split, with_labels=False)
     dataset_hash = text_sha256(target_eval)
-    label_path = target_eval.with_suffix(".labels.jsonl")
+    label_path = evaluation_labels(target_eval)
     versions = {DEFAULT_EVAL_PATH.resolve(): DATASET_VERSION}
-    versions.update({p.resolve(): p.stem for p in (HOLDOUT_PATH, WEEK5_PATH, WEEK6_PATH, CONFIRMATION_PATH)})
+    versions.update({p.resolve(): p.stem for p in (*REGRESSION_PATHS, CONFIRMATION_PATH)})
     provenance = {
         **git_metadata(),
         "app_version": __version__,
         "dataset_version": versions.get(target_eval.resolve(), f"custom-{dataset_hash[:12]}"),
         "dataset_sha256": dataset_hash,
-        "labels_sha256": text_sha256(label_path) if label_path.is_file() else None,
+        "labels_sha256": text_sha256(label_path) if label_path else None,
         "corpus_sha256": text_sha256(settings.corpus_path) if settings.corpus_path.is_file() else None,
         "orders_sha256": text_sha256(settings.orders_path) if settings.orders_path.is_file() else None,
     }
@@ -140,8 +165,11 @@ def run_batch_predictions(
                         }
                         for s in draft.sources
                     ],
+                    # The scorer needs the identity of the scoped lookup. Actual
+                    # order facts are already present in the cited claim excerpts.
                     "order_snapshot": (
-                        draft.order_snapshot.model_dump(mode="json")
+                        {"kind": "reference", "source_id": draft.order_snapshot.source_id,
+                         "order_id": draft.order_snapshot.order_id}
                         if draft.order_snapshot
                         else None
                     ),

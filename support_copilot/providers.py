@@ -10,7 +10,7 @@ from typing import Any, Literal
 import httpx
 from pydantic import BaseModel, ConfigDict, Field
 
-from .answering import order_facts, sentences
+from .answering import extractive_claim, order_facts, sentences
 from .models import ChunkRecord, Claim, GenerationOutput, OrderSnapshot, Principal
 
 RESPONSE_JSON_SCHEMA: dict[str, Any] = {
@@ -155,7 +155,7 @@ class ExtractiveProvider(DraftProvider):
             )
         for chunk in chunks:
             claims.extend(
-                Claim(text=sentence, source_ids=[chunk.chunk_id])
+                Claim(text=extractive_claim(question, chunk.doc_id, sentence), source_ids=[chunk.chunk_id])
                 for sentence in sentences(chunk.text)
             )
 
@@ -167,7 +167,7 @@ class ExtractiveProvider(DraftProvider):
                 message="No eligible active documents matched this question. Please escalate to a support specialist for review.",
                 provider="extractive",
                 model="extractive-baseline",
-                prompt_version="extractive-v3",
+                prompt_version="extractive-v4",
                 usage={},
                 latency_ms=elapsed_ms,
             )
@@ -178,7 +178,7 @@ class ExtractiveProvider(DraftProvider):
             message="\n\n".join(c.text for c in claims),
             provider="extractive",
             model="extractive-baseline",
-            prompt_version="extractive-v3",
+            prompt_version="extractive-v4",
             usage={},
             latency_ms=elapsed_ms,
         )

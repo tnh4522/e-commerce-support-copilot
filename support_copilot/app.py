@@ -89,6 +89,7 @@ def create_app(
     def health(svc: SupportCopilotService = Depends(get_svc)) -> dict:
         return {
             "status": "ok",
+            "version": __version__,
             "business_date": svc.settings.business_date,
             "kb_revision": svc.kb.get_revision(),
             "provider": svc.settings.provider,

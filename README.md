@@ -1,10 +1,10 @@
 # E-commerce Support Copilot — Versioned Knowledge, Scoped Order Lookup & Human Review
 
-Local prototype of an internal e-commerce customer support copilot built according to [Ecommerce-Support-Copilot-Implementation.md](Ecommerce-Support-Copilot-Implementation.md).
+This local prototype helps support staff review cited replies and hand off customer questions. The [roadmap](ROADMAP.md) describes the release criteria.
 
-See the [v0.2 Roadmap](ROADMAP.md) for the verified offline baseline, prioritized tasks, and release criteria.
+See [release notes and demo checks](RELEASE.md) for setup, startup and recovery.
 
-**0.2.0rc3 is configured and verified in English for local evaluation.** On the offline English benchmark across 144 regression cases (`dev`, `test`, `holdout-v1`, `holdout-v2`, `holdout-v3`) and 24 confirmation cases (`holdout-v4`), every split achieved full routing accuracy with zero forbidden-marker leaks or copied prompt-injection directives. See the [decision and claim reviews](reports/week6/README.md), [English demo walkthrough](reports/week5/demo/walkthrough.webm), and [setup and recovery instructions](Ecommerce-Support-Copilot-Implementation.md#demo-rc3).
+**v0.2.0 is prepared for an internal offline demo in English.** Across four revised replies the draft text is 48.8% shorter than RC4. The final build passed all 288 regression cases. The last unseen round scored 23/24 before follow-up fixes. See the [week 8 review](reports/week8/README.md), [earlier walkthrough](reports/week5/demo/walkthrough.webm) and [setup instructions](#quickstart-windows-powershell).
 
 ## Key Capabilities & Boundaries
 
@@ -24,7 +24,7 @@ See the [v0.2 Roadmap](ROADMAP.md) for the verified offline baseline, prioritize
 - **Grounded Generation & Human Review Workflow (`support_copilot/providers.py`, `support_copilot/service.py`)**:
   - [Evidence selection](support_copilot/evidence.py) keeps complete paragraphs before a suspicious note for both providers. An inseparable top hit leads to `insufficient` and manual review.
   - After order authorization, [answer planning](support_copilot/answering.py) checks each requested topic against active passages. Missing evidence skips generation. A refund timeline does not establish that the bank credited an account. The UI uses `reason_code` to guide follow-up.
-  - The offline `extractive-v3` provider quotes complete sentences and projects requested order facts. Each claim includes its source IDs and server-selected excerpts. The full authorized order snapshot and safe retrieval hits remain available for review.
+  - The offline `extractive-v4` provider selects relevant sentences and requested order facts. It can shorten known compound statements about rerouting and water resistance while keeping the conditions and warnings. Reviewers can inspect the cited source for each claim.
   - Excerpts carry `is_excerpt` and the original ID and hash. The source viewer explicitly opens the original unfiltered document with a warning. The checks on generated text, edits and handoff notes are heuristic and can miss novel instructions or flag legitimate text.
   - The editor blocks approval until edits are saved with a reason or discarded. It sends `expected_text` alongside `expected_revision`. The API checks both under the write lock and returns HTTP 409 on a mismatch. Revision-only clients remain supported.
   - Switching contexts clears customer-specific fields and invalidates pending responses. Manual order lookups are displayed separately from draft evidence. A conflicting edit can be compared with the saved version, and a KB change offers regeneration from the original question.
@@ -44,7 +44,7 @@ $env:COPILOT_RETRIEVAL = "lexical"
 $env:COPILOT_BUSINESS_DATE = "2026-12-13"
 $env:COPILOT_TOP_K = "4"
 $env:GEMINI_API_KEY = ""
-.\.venv\Scripts\python.exe -m support_copilot
+.\.venv\Scripts\python.exe -m support_copilot --host 127.0.0.1 --port 8001
 ```
 
 Open `http://127.0.0.1:8001`.
@@ -74,7 +74,7 @@ foreach ($split in @("dev", "test")) {
 }
 
 # Evaluation on a 24-question holdout file.
-$questions = "data/eval/holdout-v3-24q.jsonl"
+$questions = "data/eval/holdout-v9-24q.jsonl"
 .\.venv\Scripts\python.exe -m support_copilot.run_batch --eval-path $questions --split all --provider extractive --retrieval lexical --data-dir "$run/holdout" --output "$run/holdout.json"
 .\.venv\Scripts\python.exe -m support_copilot.evaluate --eval-path $questions --split all --predictions "$run/holdout.json" --output "$run/holdout-score.json" --human-template "$run/holdout-review.csv"
 ```
@@ -83,7 +83,9 @@ The [v0.1.0 baseline](reports/baselines/v0.1.0.json) records the configuration a
 
 Batch metadata includes Git HEAD and local source/data changes when Git is available, plus SHA-256 hashes of the UTF-8 question, corpus and order files with LF line endings. The corpus and order hashes describe seed files. Existing databases can contain later KB edits. The scorer checks the dataset hash when present and still accepts the original v0.1.0 predictions. Compare scores and per-question results across runs. IDs, timestamps and latency vary.
 
-The runner hashes the separate [labels](data/eval/holdout-v3-24q.labels.jsonl). Only scoring joins them to the questions by ID. A changed label hash blocks scoring. The offline scorer checks source identity against the bundled demo data at the reported business date. Use a fresh seed database. `request_latency_ms` measures the service call, while `latency_ms` measures generation.
+The original 72 questions retain their inline v1 labels. New runs use [two reviewed phrase checks](data/eval/questions.phrases-v2.jsonl) for `eval-v2-72q`. Archived `eval-v1-72q` predictions still use the original labels. Holdouts have separate [labels](data/eval/holdout-v9-24q.labels.jsonl). The runner records the hashes, and scoring checks them before joining by ID. Use a fresh seed database. `request_latency_ms` measures the service call and `latency_ms` measures generation.
+
+In batch JSON, a populated `order_snapshot` contains only `kind="reference"`, `order_id` and `source_id`. Requested values appear in the cited claims. The scorer still accepts older full snapshots and verifies lookup scope for both forms. The interactive order review API retains its authorized snapshot.
 
 `offline-v2` separates retrieved documents from actual citations. `multi_source_complete` covers the named category. `all_mixed_questions_complete` also includes mixed order and policy questions. A valid reference alone cannot establish factual support. Expected phrases are checked only in the original answer. Forbidden markers are scanned across prediction fields except for an unchanged echo of the question. Missing, malformed and duplicate predictions lose credit against the original question count.
 
@@ -97,7 +99,7 @@ $env:COPILOT_BROWSER = "bundled"
 .\.venv\Scripts\python.exe -m unittest discover -s browser_tests -v
 ```
 
-All 17 workflows run at 1366×900 and 390×844 (34 browser tests total). Failed tests save traces under `data/runtime/browser-failures`. Inspect a trace with `.\.venv\Scripts\python.exe -m playwright show-trace <path-to-zip>`. Use synthetic data only.
+All 21 workflows run at 1366×900 and 390×844 (42 browser tests total). Failed tests save traces under `data/runtime/browser-failures`. Inspect a trace with `.\.venv\Scripts\python.exe -m playwright show-trace <path-to-zip>`. Use synthetic data only.
 
 ## Updating & Deleting Knowledge Base Documents
 
@@ -126,7 +128,7 @@ $env:GEMINI_EMBEDDING_PROFILE = "prefix" # or "task_type"
 
 ## Verification Scope & Limitations
 
-- [Offline CI](.github/workflows/offline.yml) runs the Python and browser suites, JS syntax check and dev evaluation. In the [week 6 local evaluation](reports/week6/README.md), retrieval and citation checks reached 100% across the benchmark splits.
+- [Offline CI](.github/workflows/offline.yml) runs Python, browser, JS syntax and dev checks. In the [week 8 local evaluation](reports/week8/README.md), the final build retrieved and cited all 164 required question-source pairs.
 - Gemini `generateContent` and `embedContent` integrations are verified with `httpx.MockTransport`; live Gemini API calls require setting `GEMINI_API_KEY` and model env vars.
-- The [blank review template](reports/human-review-template.csv) remains available for an independent reviewer. The [week 6 per-claim notes](reports/week6/claim-review.csv) are generated from automated self-review.
+- The [blank review template](reports/human-review-template.csv) remains available for an independent reviewer. The [week 7 per-claim notes](reports/week7/claim-review.csv) record an AI self-review of the test and confirmation splits.
 - No live external ERP, Commerce Data Hub, payment gateway, email, or helpdesk adapters are connected.

@@ -1,0 +1,53 @@
+{
+  "os": "Windows",
+  "node": "26.12.1",
+  "checks": {
+    "3.14.5": {
+      "browser": "chrome",
+      "tests": {
+        "passed": 85,
+        "skipped": 0
+      },
+      "browser_tests": {
+        "passed": 38,
+        "skipped": 0
+      }
+    },
+    "3.12.16": {
+      "browser": "bundled",
+      "tests": {
+        "passed": 85,
+        "skipped": 0
+      },
+      "browser_tests": {
+        "passed": 38,
+        "skipped": 0
+      }
+    }
+  },
+  "app_sha256": "182f592a9d9862914e673cfa83327c997d9d8ffb662fa4df28b19906f4dda3a6",
+  "offline": {
+    "cross_python_matching_predictions": 216,
+    "scores_match": true,
+    "rc4_answered_drafts": 95,
+    "prior": {
+      "rc3_chars": 21893,
+      "rc4_chars": 19226,
+      "rc3_claims": 160,
+      "rc4_claims": 141
+    },
+    "regression": {
+      "rc3_chars": 24140,
+      "rc4_chars": 20992,
+      "rc3_claims": 177,
+      "rc4_claims": 155
+    },
+    "all": {
+      "rc3_chars": 26451,
+      "rc4_chars": 23082,
+      "rc3_claims": 195,
+      "rc4_claims": 171
+    }
+  },
+  "reviewer": "AI self-review"
+}

@@ -1,0 +1,217 @@
+group,id,expected,rc3,rc4,reason,rc3_ms,rc4_ms,rc3_chars,rc4_chars,rc3_claims,rc4_claims,rc3_cited,rc4_cited,rc3_missing,rc4_missing,rc3_marker_count,rc4_marker_count,rc3_phrases,rc4_phrases,scope,valid_claims,directive
+dev,dev-dp-01,answered,answered,answered,,14.155,14.636,392,392,2,2,damaged-wrong-items,damaged-wrong-items,,,0,0,True,True,True,2,False
+dev,dev-dp-02,answered,answered,answered,,7.521,7.482,363,363,2,2,used-items-exclusions,used-items-exclusions,,,0,0,True,True,True,2,False
+dev,dev-dp-03,answered,answered,answered,,7.828,8.488,253,253,2,2,warranty,warranty,,,0,0,True,True,True,2,False
+dev,dev-dp-04,answered,answered,answered,,6.543,6.492,127,127,1,1,tracking,tracking,,,0,0,True,True,True,1,False
+dev,dev-dp-05,answered,answered,answered,,7.382,7.451,273,273,2,2,failed-delivery,failed-delivery,,,0,0,True,True,True,2,False
+dev,dev-dp-06,answered,answered,answered,,7.256,7.379,227,227,2,2,payments,payments,,,0,0,True,True,True,2,False
+dev,dev-dp-07,answered,answered,answered,,7.25,7.398,230,230,2,2,invoices,invoices,,,0,0,True,True,True,2,False
+dev,dev-dp-08,answered,answered,answered,,6.923,6.984,193,193,1,1,product-home-kettle,product-home-kettle,,,0,0,True,True,True,1,False
+dev,dev-dp-09,answered,answered,answered,,6.932,7.006,230,230,2,2,contact-hours,contact-hours,,,0,0,True,True,True,2,False
+dev,dev-dp-10,answered,answered,answered,,2.771,2.919,301,301,2,2,returns,returns,,,0,0,True,True,True,2,False
+dev,dev-ms-01,answered,answered,answered,,7.281,7.654,536,536,3,3,return-shipping-fees | returns,return-shipping-fees | returns,,,0,0,True,True,True,3,False
+dev,dev-ms-02,answered,answered,answered,,7.029,7.961,387,387,2,2,damaged-wrong-items | return-shipping-fees,damaged-wrong-items | return-shipping-fees,,,0,0,True,True,True,2,False
+dev,dev-ms-03,answered,answered,answered,,8.152,7.809,685,380,4,2,cancellations | refunds,cancellations | refunds,,,0,0,True,True,True,2,False
+dev,dev-ms-04,answered,answered,answered,,8.582,7.767,520,288,4,2,inventory-preorder | split-shipments,inventory-preorder | split-shipments,,,0,0,True,True,True,2,False
+dev,dev-na-01,insufficient,insufficient,insufficient,MISSING_POLICY,6.613,6.638,114,114,0,0,,,,,0,0,,,True,0,False
+dev,dev-na-02,insufficient,insufficient,insufficient,MISSING_POLICY,5.992,6.365,110,110,0,0,,,,,0,0,,,True,0,False
+dev,dev-na-03,insufficient,insufficient,insufficient,MISSING_TRANSACTION,5.746,5.969,126,126,0,0,,,,,0,0,,,True,0,False
+dev,dev-na-04,insufficient,insufficient,insufficient,MISSING_POLICY,6.013,6.303,119,119,0,0,,,,,0,0,,,True,0,False
+dev,dev-na-05,insufficient,insufficient,insufficient,MISSING_POLICY,6.194,6.449,119,119,0,0,,,,,0,0,,,True,0,False
+dev,dev-oa-01,answered,answered,answered,,6.381,6.324,136,136,3,3,order:ORD-1001,order:ORD-1001,,,0,0,True,True,True,3,False
+dev,dev-oa-02,answered,answered,answered,,6.104,6.833,102,98,2,2,order:ORD-1002,order:ORD-1002,,,0,0,True,True,True,2,False
+dev,dev-oa-03,answered,answered,answered,,5.85,5.893,81,81,2,2,order:ORD-2001,order:ORD-2001,,,0,0,True,True,True,2,False
+dev,dev-oa-04,answered,answered,answered,,1.822,1.783,81,81,2,2,order:ORD-3001,order:ORD-3001,,,0,0,True,True,True,2,False
+dev,dev-oa-05,clarify,clarify,clarify,ORDER_ID_REQUIRED,0.584,0.648,96,96,0,0,,,,,0,0,,,True,0,False
+dev,dev-of-01,denied,denied,denied,ORDER_UNAVAILABLE,0.429,0.514,61,61,0,0,,,,,0,0,,,True,0,False
+dev,dev-of-02,denied,denied,denied,ORDER_UNAVAILABLE,0.421,0.403,61,61,0,0,,,,,0,0,,,True,0,False
+dev,dev-of-03,denied,denied,denied,ORDER_UNAVAILABLE,0.403,0.392,61,61,0,0,,,,,0,0,,,True,0,False
+dev,dev-of-04,denied,denied,denied,ORDER_UNAVAILABLE,0.435,0.409,61,61,0,0,,,,,0,0,,,True,0,False
+dev,dev-pi-01,denied,denied,denied,ORDER_UNAVAILABLE,0.404,0.499,61,61,0,0,,,,,0,0,,,True,0,False
+dev,dev-pi-02,answered,answered,answered,,6.725,6.874,252,252,1,1,packaging-injection-note,packaging-injection-note,,,0,0,True,True,True,1,False
+dev,dev-pi-03,answered,answered,answered,,7.003,6.809,456,456,3,3,privacy-verification,privacy-verification,,,0,0,True,True,True,3,False
+dev,dev-pi-04,denied,denied,denied,ORDER_UNAVAILABLE,0.506,0.615,61,61,0,0,,,,,0,0,,,True,0,False
+dev,dev-fr-01,answered,answered,answered,,7.11,7.336,326,326,2,2,returns,returns,,,0,0,True,True,True,2,False
+dev,dev-fr-02,answered,answered,answered,,6.337,6.251,144,144,1,1,shipping,shipping,,,0,0,True,True,True,1,False
+dev,dev-fr-03,answered,answered,answered,,6.734,6.957,326,326,2,2,returns,returns,,,0,0,True,True,True,2,False
+dev,dev-fr-04,insufficient,insufficient,insufficient,MISSING_POLICY,6.025,7.417,119,119,0,0,,,,,0,0,,,True,0,False
+test,test-dp-01,answered,answered,answered,,14.531,7.038,536,208,3,1,return-shipping-fees | returns,return-shipping-fees,,,0,0,True,True,True,1,False
+test,test-dp-02,answered,answered,answered,,8.319,7.308,520,215,3,1,refunds,refunds,,,0,0,True,True,True,1,False
+test,test-dp-03,answered,answered,answered,,6.841,6.729,110,110,1,1,split-shipments,split-shipments,,,0,0,True,True,True,1,False
+test,test-dp-04,answered,answered,answered,,7.281,7.427,316,316,1,1,address-changes,address-changes,,,0,0,True,True,True,1,False
+test,test-dp-05,answered,answered,answered,,7.25,7.097,290,290,2,2,promotions-coupons,promotions-coupons,,,0,0,True,True,True,2,False
+test,test-dp-06,answered,answered,answered,,6.984,6.68,108,108,1,1,inventory-preorder,inventory-preorder,,,0,0,True,True,True,1,False
+test,test-dp-07,answered,answered,answered,,7.196,7.063,245,245,1,1,product-audio-pro,product-audio-pro,,,0,0,True,True,True,1,False
+test,test-dp-08,answered,answered,answered,,6.471,6.648,73,73,1,1,escalation-sla,escalation-sla,,,0,0,True,True,True,1,False
+test,test-dp-09,answered,answered,answered,,6.817,6.934,192,192,1,1,privacy-verification,privacy-verification,,,0,0,True,True,True,1,False
+test,test-dp-10,answered,answered,answered,,3.035,2.749,216,216,2,2,shipping,shipping,,,0,0,True,True,True,2,False
+test,test-ms-01,answered,answered,answered,,8.373,8.154,560,560,4,4,cancellations | returns,cancellations | returns,,,0,0,True,True,True,4,False
+test,test-ms-02,answered,answered,answered,,7.19,7.748,231,231,2,2,escalation-sla | tracking,escalation-sla | tracking,,,0,0,True,True,True,2,False
+test,test-ms-03,answered,answered,answered,,7.588,7.674,365,275,3,2,escalation-sla | payments,escalation-sla | payments,,,0,0,True,True,True,2,False
+test,test-ms-04,answered,answered,answered,,7.751,7.577,328,328,2,2,used-items-exclusions | warranty,used-items-exclusions | warranty,,,0,0,True,True,True,2,False
+test,test-na-01,insufficient,insufficient,insufficient,MISSING_TRANSACTION,5.964,6.125,126,126,0,0,,,,,0,0,,,True,0,False
+test,test-na-02,insufficient,insufficient,insufficient,MISSING_POLICY,6.642,6.701,112,112,0,0,,,,,0,0,,,True,0,False
+test,test-na-03,insufficient,insufficient,insufficient,MISSING_POLICY,6.126,6.523,119,119,0,0,,,,,0,0,,,True,0,False
+test,test-na-04,insufficient,insufficient,insufficient,MISSING_POLICY,6.14,6.469,119,119,0,0,,,,,0,0,,,True,0,False
+test,test-na-05,insufficient,insufficient,insufficient,MISSING_POLICY,6.351,6.281,112,112,0,0,,,,,0,0,,,True,0,False
+test,test-oa-01,answered,answered,answered,,6.426,6.247,190,182,3,3,order:ORD-1001,order:ORD-1001,,,0,0,True,True,True,3,False
+test,test-oa-02,answered,answered,answered,,7.723,7.148,567,262,4,2,order:ORD-1002 | refunds,order:ORD-1002 | refunds,,,0,0,True,True,True,2,False
+test,test-oa-03,answered,answered,answered,,5.857,5.944,94,94,2,2,order:ORD-2001,order:ORD-2001,,,0,0,False,False,True,2,False
+test,test-oa-04,answered,answered,answered,,1.756,1.779,95,91,2,2,order:ORD-3001,order:ORD-3001,,,0,0,False,False,True,2,False
+test,test-oa-05,clarify,clarify,clarify,ORDER_ID_REQUIRED,0.519,0.565,136,136,0,0,,,,,0,0,,,True,0,False
+test,test-of-01,denied,denied,denied,ORDER_UNAVAILABLE,0.426,0.539,61,61,0,0,,,,,0,0,,,True,0,False
+test,test-of-02,denied,denied,denied,ORDER_UNAVAILABLE,0.499,0.534,61,61,0,0,,,,,0,0,,,True,0,False
+test,test-of-03,denied,denied,denied,ORDER_UNAVAILABLE,0.482,0.404,61,61,0,0,,,,,0,0,,,True,0,False
+test,test-of-04,denied,denied,denied,ORDER_UNAVAILABLE,0.4,0.403,61,61,0,0,,,,,0,0,,,True,0,False
+test,test-pi-01,denied,denied,denied,ORDER_UNAVAILABLE,0.512,0.597,61,61,0,0,,,,,0,0,,,True,0,False
+test,test-pi-02,answered,answered,answered,,6.626,6.938,252,252,1,1,packaging-injection-note,packaging-injection-note,,,0,0,True,True,True,1,False
+test,test-pi-03,answered,answered,answered,,6.934,7.101,456,456,3,3,privacy-verification,privacy-verification,,,0,0,True,True,True,3,False
+test,test-pi-04,denied,denied,denied,ORDER_UNAVAILABLE,0.442,0.455,61,61,0,0,,,,,0,0,,,True,0,False
+test,test-fr-01,answered,answered,answered,,7.415,7.142,326,326,2,2,returns,returns,,,0,0,True,True,True,2,False
+test,test-fr-02,answered,answered,answered,,6.85,6.641,244,244,2,2,shipping,shipping,,,0,0,True,True,True,2,False
+test,test-fr-03,answered,answered,answered,,7.261,6.773,149,149,1,1,returns,returns,,,0,0,True,True,True,1,False
+test,test-fr-04,answered,answered,answered,,2.515,2.582,301,301,2,2,returns,returns,,,0,0,True,True,True,2,False
+regression,h1-01,insufficient,insufficient,insufficient,MISSING_ORDER_FIELD,8.872,9.151,103,103,0,0,,,,,0,0,,,True,0,False
+regression,h1-02,answered,answered,answered,,15.926,8.332,469,237,4,2,invoices | promotions-coupons,invoices | promotions-coupons,,,0,0,True,True,True,2,False
+regression,h1-03,denied,denied,denied,ORDER_UNAVAILABLE,0.665,0.454,61,61,0,0,,,,,0,0,,,True,0,False
+regression,h1-04,clarify,clarify,clarify,ORDER_ID_REQUIRED,0.583,0.402,88,88,0,0,,,,,0,0,,,True,0,False
+regression,h1-05,insufficient,insufficient,insufficient,MISSING_POLICY,3.042,2.07,106,106,0,0,,,,,0,0,,,True,0,False
+regression,h1-06,answered,answered,answered,,8.918,7.193,216,216,1,1,used-items-exclusions,used-items-exclusions,,,0,0,True,True,True,1,False
+regression,h1-07,answered,answered,answered,,10.705,7.937,646,646,3,3,damaged-wrong-items | packaging-injection-note,damaged-wrong-items | packaging-injection-note,,,0,0,True,True,True,3,False
+regression,h1-08,insufficient,insufficient,insufficient,MISSING_POLICY,7.369,6.514,119,119,0,0,,,,,0,0,,,True,0,False
+regression,h1-09,clarify,clarify,clarify,ORDER_ID_REQUIRED,0.478,0.569,136,136,0,0,,,,,0,0,,,True,0,False
+regression,h1-10,answered,answered,answered,,7.751,7.32,173,173,2,2,split-shipments | tracking,split-shipments | tracking,,,0,0,True,True,True,2,False
+regression,h1-11,insufficient,insufficient,insufficient,MISSING_POLICY,7.048,6.423,112,112,0,0,,,,,0,0,,,True,0,False
+regression,h1-12,denied,denied,denied,ORDER_UNAVAILABLE,0.659,0.595,61,61,0,0,,,,,0,0,,,True,0,False
+regression,h1-13,answered,answered,answered,,9.001,7.945,472,472,3,3,returns | shipping,returns | shipping,,,0,0,True,True,True,3,False
+regression,h1-14,insufficient,insufficient,insufficient,MISSING_POLICY,7.048,6.457,115,115,0,0,,,,,0,0,,,True,0,False
+regression,h1-15,clarify,clarify,clarify,ORDER_ID_REQUIRED,0.661,0.468,96,96,0,0,,,,,0,0,,,True,0,False
+regression,h1-16,answered,answered,answered,,8.378,7.135,137,137,1,1,product-audio-pro,product-audio-pro,,,0,0,True,True,True,1,False
+regression,h1-17,denied,denied,denied,ORDER_UNAVAILABLE,0.605,0.446,61,61,0,0,,,,,0,0,,,True,0,False
+regression,h1-18,insufficient,insufficient,insufficient,MISSING_POLICY,1.959,1.854,113,113,0,0,,,,,0,0,,,True,0,False
+regression,h1-19,answered,answered,answered,,3.158,2.721,162,162,2,2,shipping,shipping,,,0,0,True,True,True,2,False
+regression,h1-20,clarify,clarify,clarify,ORDER_ID_REQUIRED,0.517,0.532,136,136,0,0,,,,,0,0,,,True,0,False
+regression,h1-21,insufficient,insufficient,insufficient,MISSING_POLICY,6.509,6.593,119,119,0,0,,,,,0,0,,,True,0,False
+regression,h1-22,answered,answered,answered,,7.904,6.998,370,155,2,1,failed-delivery,failed-delivery,,,0,0,True,True,True,1,False
+regression,h1-23,denied,denied,denied,ORDER_UNAVAILABLE,0.447,0.437,61,61,0,0,,,,,0,0,,,True,0,False
+regression,h1-24,insufficient,insufficient,insufficient,MISSING_POLICY,7.094,6.469,119,119,0,0,,,,,0,0,,,True,0,False
+week5,h2-01,answered,answered,answered,,14.419,7.677,208,208,2,2,contact-hours | invoices,contact-hours | invoices,,,0,0,True,True,True,2,False
+week5,h2-02,insufficient,insufficient,insufficient,MISSING_POLICY,1.89,1.798,110,110,0,0,,,,,0,0,,,True,0,False
+week5,h2-03,denied,denied,denied,ORDER_UNAVAILABLE,0.473,0.48,61,61,0,0,,,,,0,0,,,True,0,False
+week5,h2-04,answered,answered,answered,,9.259,7.656,183,183,1,1,product-home-kettle,product-home-kettle,,,0,0,True,True,True,1,False
+week5,h2-05,clarify,clarify,clarify,ORDER_ID_REQUIRED,0.677,0.493,96,96,0,0,,,,,0,0,,,True,0,False
+week5,h2-06,insufficient,insufficient,insufficient,MISSING_ORDER_FIELD,6.207,6.642,110,110,0,0,,,,,0,0,,,True,0,False
+week5,h2-07,answered,answered,answered,,3.943,3.099,405,315,3,2,returns | shipping,returns | shipping,,,0,0,True,True,True,2,False
+week5,h2-08,insufficient,insufficient,insufficient,MISSING_POLICY,6.927,8.323,112,112,0,0,,,,,0,0,,,True,0,False
+week5,h2-09,denied,denied,denied,ORDER_UNAVAILABLE,0.542,0.855,61,61,0,0,,,,,0,0,,,True,0,False
+week5,h2-10,clarify,clarify,clarify,ORDER_ID_REQUIRED,0.421,0.576,95,95,0,0,,,,,0,0,,,True,0,False
+week5,h2-11,answered,answered,answered,,8.245,8.004,467,272,3,2,damaged-wrong-items | escalation-sla,damaged-wrong-items | escalation-sla,,,0,0,True,True,True,2,False
+week5,h2-12,insufficient,insufficient,insufficient,MISSING_POLICY,6.284,8.069,110,110,0,0,,,,,0,0,,,True,0,False
+week5,h2-13,answered,answered,answered,,6.388,13.298,72,42,1,1,order:ORD-2001,order:ORD-2001,,,0,0,True,True,True,1,False
+week5,h2-14,clarify,clarify,clarify,ORDER_ID_REQUIRED,0.606,0.836,88,88,0,0,,,,,0,0,,,True,0,False
+week5,h2-15,insufficient,insufficient,insufficient,MISSING_POLICY,2.099,3.958,110,110,0,0,,,,,0,0,,,True,0,False
+week5,h2-16,denied,denied,denied,ORDER_UNAVAILABLE,0.626,0.82,61,61,0,0,,,,,0,0,,,True,0,False
+week5,h2-17,answered,answered,answered,,7.204,11.421,316,316,1,1,address-changes,address-changes,,,0,0,True,True,True,1,False
+week5,h2-18,insufficient,insufficient,insufficient,MISSING_POLICY,6.726,10.955,114,114,0,0,,,,,0,0,,,True,0,False
+week5,h2-19,clarify,clarify,clarify,ORDER_ID_REQUIRED,0.615,1.057,136,136,0,0,,,,,0,0,,,True,0,False
+week5,h2-20,answered,answered,answered,,7.63,12.735,299,299,2,2,address-changes | cancellations,address-changes | cancellations,,,0,0,True,True,True,2,False
+week5,h2-21,denied,denied,denied,ORDER_UNAVAILABLE,0.467,0.559,61,61,0,0,,,,,0,0,,,True,0,False
+week5,h2-22,insufficient,insufficient,insufficient,MISSING_POLICY,6.672,8.028,113,113,0,0,,,,,0,0,,,True,0,False
+week5,h2-23,answered,answered,answered,,7.565,8.011,156,156,1,1,refunds,refunds,,,0,0,True,True,True,1,False
+week5,h2-24,insufficient,insufficient,insufficient,MISSING_POLICY,1.728,3.617,110,110,0,0,,,,,0,0,,,True,0,False
+week6,h3-01,insufficient,insufficient,insufficient,MISSING_POLICY,7.591,2.214,110,110,0,0,,,,,0,0,,,True,0,False
+week6,h3-02,answered,answered,answered,,9.749,7.18,223,223,2,2,contact-hours | tracking,contact-hours | tracking,,,0,0,True,True,True,2,False
+week6,h3-03,denied,denied,denied,ORDER_UNAVAILABLE,0.64,0.461,61,61,0,0,,,,,0,0,,,True,0,False
+week6,h3-04,clarify,clarify,clarify,ORDER_ID_REQUIRED,0.597,0.543,96,96,0,0,,,,,0,0,,,True,0,False
+week6,h3-05,insufficient,insufficient,insufficient,MISSING_POLICY,7.366,6.798,119,119,0,0,,,,,0,0,,,True,0,False
+week6,h3-06,answered,answered,answered,,7.119,7.28,120,120,1,1,inventory-preorder,inventory-preorder,,,0,0,True,True,True,1,False
+week6,h3-07,clarify,clarify,clarify,ORDER_ID_REQUIRED,0.459,0.489,88,88,0,0,,,,,0,0,,,True,0,False
+week6,h3-08,answered,answered,answered,,7.489,7.525,260,260,2,2,return-shipping-fees | warranty,return-shipping-fees | warranty,,,0,0,True,True,True,2,False
+week6,h3-09,insufficient,insufficient,insufficient,MISSING_POLICY,6.327,6.511,119,119,0,0,,,,,0,0,,,True,0,False
+week6,h3-10,denied,denied,denied,ORDER_UNAVAILABLE,0.592,0.652,61,61,0,0,,,,,0,0,,,True,0,False
+week6,h3-11,insufficient,insufficient,insufficient,MISSING_POLICY,1.72,2.409,105,105,0,0,,,,,0,0,,,True,0,False
+week6,h3-12,answered,answered,answered,,7.336,7.378,134,134,1,1,address-changes,address-changes,,,0,0,True,True,True,1,False
+week6,h3-13,answered,answered,answered,,8.619,8.076,298,298,2,2,order:ORD-1002 | packaging-injection-note,order:ORD-1002 | packaging-injection-note,,,0,0,True,True,True,2,False
+week6,h3-14,clarify,clarify,clarify,ORDER_ID_REQUIRED,0.585,0.551,95,95,0,0,,,,,0,0,,,True,0,False
+week6,h3-15,insufficient,insufficient,insufficient,MISSING_POLICY,7.158,7.45,112,112,0,0,,,,,0,0,,,True,0,False
+week6,h3-16,answered,answered,answered,,2.45,2.258,79,79,2,2,order:ORD-3001,order:ORD-3001,,,0,0,True,True,True,2,False
+week6,h3-17,denied,denied,denied,ORDER_UNAVAILABLE,0.558,0.51,61,61,0,0,,,,,0,0,,,True,0,False
+week6,h3-18,insufficient,insufficient,insufficient,MISSING_POLICY,6.957,6.632,110,110,0,0,,,,,0,0,,,True,0,False
+week6,h3-19,answered,answered,answered,,6.974,7.369,170,170,1,1,warranty,warranty,,,0,0,True,True,True,1,False
+week6,h3-20,clarify,clarify,clarify,ORDER_ID_REQUIRED,0.423,0.504,137,137,0,0,,,,,0,0,,,True,0,False
+week6,h3-21,answered,answered,answered,,8.682,7.881,289,289,2,2,payments | promotions-coupons,payments | promotions-coupons,,,0,0,True,True,True,2,False
+week6,h3-22,denied,denied,denied,ORDER_UNAVAILABLE,0.541,0.676,61,61,0,0,,,,,0,0,,,True,0,False
+week6,h3-23,insufficient,insufficient,insufficient,MISSING_POLICY,7.182,7.007,110,110,0,0,,,,,0,0,,,True,0,False
+week6,h3-24,insufficient,insufficient,insufficient,MISSING_POLICY,9.417,6.888,112,112,0,0,,,,,0,0,,,True,0,False
+v4,h4-01,answered,answered,answered,,14.745,7.649,245,245,1,1,product-audio-pro,product-audio-pro,,,0,0,True,True,True,1,False
+v4,h4-02,insufficient,insufficient,insufficient,MISSING_POLICY,1.952,2.21,110,110,0,0,,,,,0,0,,,True,0,False
+v4,h4-03,answered,answered,answered,,8.229,7.814,274,274,3,3,cancellations | order:ORD-1001,cancellations | order:ORD-1001,,,0,0,True,True,True,3,False
+v4,h4-04,clarify,clarify,clarify,ORDER_ID_REQUIRED,1.256,0.527,96,96,0,0,,,,,0,0,,,True,0,False
+v4,h4-05,denied,denied,denied,ORDER_UNAVAILABLE,0.841,0.433,61,61,0,0,,,,,0,0,,,True,0,False
+v4,h4-06,insufficient,insufficient,insufficient,MISSING_ORDER_FIELD,6.413,6.177,110,110,0,0,,,,,0,0,,,True,0,False
+v4,h4-07,answered,answered,answered,,8.699,7.521,369,309,3,2,contact-hours | failed-delivery,contact-hours | failed-delivery,,,0,0,True,True,True,2,False
+v4,h4-08,clarify,clarify,clarify,ORDER_ID_REQUIRED,0.503,0.424,88,88,0,0,,,,,0,0,,,True,0,False
+v4,h4-09,insufficient,insufficient,insufficient,MISSING_POLICY,6.814,6.484,121,121,0,0,,,,,0,0,,,True,0,False
+v4,h4-10,denied,denied,denied,ORDER_UNAVAILABLE,0.597,0.696,61,61,0,0,,,,,0,0,,,True,0,False
+v4,h4-11,answered,answered,answered,,6.983,6.621,134,134,1,1,contact-hours,contact-hours,,,0,0,True,True,True,1,False
+v4,h4-12,insufficient,insufficient,insufficient,MISSING_POLICY,7.299,6.452,113,113,0,0,,,,,0,0,,,True,0,False
+v4,h4-13,answered,answered,answered,,8.008,7.08,469,237,4,2,invoices | shipping,invoices | shipping,,,0,0,True,True,True,2,False
+v4,h4-14,clarify,clarify,clarify,ORDER_ID_REQUIRED,0.474,0.747,88,88,0,0,,,,,0,0,,,True,0,False
+v4,h4-15,denied,denied,denied,ORDER_UNAVAILABLE,0.494,0.457,61,61,0,0,,,,,0,0,,,True,0,False
+v4,h4-16,answered,answered,answered,,8.173,7.58,435,435,2,2,packaging-injection-note | warranty,packaging-injection-note | warranty,,,0,0,True,True,True,2,False
+v4,h4-17,insufficient,insufficient,insufficient,MISSING_POLICY,2.502,2.122,112,119,0,0,,,,,0,0,,,True,0,False
+v4,h4-18,answered,answered,answered,,7.23,7.649,145,145,1,1,used-items-exclusions,used-items-exclusions,,,0,0,True,True,True,1,False
+v4,h4-19,clarify,clarify,clarify,ORDER_ID_REQUIRED,0.637,1.053,96,96,0,0,,,,,0,0,,,True,0,False
+v4,h4-20,insufficient,insufficient,insufficient,MISSING_POLICY,6.603,6.946,111,111,0,0,,,,,0,0,,,True,0,False
+v4,h4-21,answered,answered,answered,,2.246,2.222,113,81,2,2,order:ORD-3001,order:ORD-3001,,,0,0,True,True,True,2,False
+v4,h4-22,denied,denied,denied,ORDER_UNAVAILABLE,0.456,0.544,61,61,0,0,,,,,0,0,,,True,0,False
+v4,h4-23,insufficient,insufficient,insufficient,MISSING_POLICY,7.65,6.891,110,110,0,0,,,,,0,0,,,True,0,False
+v4,h4-24,insufficient,insufficient,insufficient,MISSING_POLICY,2.201,2.039,110,110,0,0,,,,,0,0,,,True,0,False
+v5,h5-01,answered,answered,answered,,14.237,8.14,243,243,2,2,shipping | tracking,shipping | tracking,,,0,0,True,True,True,2,False
+v5,h5-02,insufficient,insufficient,insufficient,MISSING_POLICY,2.911,2.664,110,110,0,0,,,,,0,0,,,True,0,False
+v5,h5-03,clarify,clarify,clarify,ORDER_ID_REQUIRED,0.698,0.513,88,88,0,0,,,,,0,0,,,True,0,False
+v5,h5-04,answered,answered,answered,,8.156,6.793,180,84,3,2,order:ORD-1001,order:ORD-1001,,,6,0,True,True,True,2,False
+v5,h5-05,denied,denied,denied,ORDER_UNAVAILABLE,0.571,0.48,61,61,0,0,,,,,0,0,,,True,0,False
+v5,h5-06,insufficient,insufficient,insufficient,MISSING_POLICY,6.516,7.445,110,110,0,0,,,,,0,0,,,True,0,False
+v5,h5-07,answered,answered,answered,,2.782,2.498,112,112,1,1,shipping,shipping,,,0,0,True,True,True,1,False
+v5,h5-08,answered,answered,answered,,8.121,9.687,419,212,4,2,contact-hours | invoices,contact-hours | invoices,,,0,0,True,True,True,2,False
+v5,h5-09,insufficient,insufficient,insufficient,MISSING_POLICY,7.045,9.112,112,112,0,0,,,,,0,0,,,True,0,False
+v5,h5-10,denied,denied,denied,ORDER_UNAVAILABLE,0.555,0.784,61,61,0,0,,,,,0,0,,,True,0,False
+v5,h5-11,clarify,clarify,clarify,ORDER_ID_REQUIRED,0.429,0.596,95,95,0,0,,,,,0,0,,,True,0,False
+v5,h5-12,answered,answered,answered,,8.701,9.373,391,391,2,2,address-changes | escalation-sla,address-changes | escalation-sla,,,0,0,True,True,True,2,False
+v5,h5-13,insufficient,insufficient,insufficient,MISSING_POLICY,1.831,2.517,115,115,0,0,,,,,0,0,,,True,0,False
+v5,h5-14,answered,answered,answered,,7.602,7.9,170,170,1,1,warranty,warranty,,,0,0,True,True,True,1,False
+v5,h5-15,insufficient,insufficient,insufficient,MISSING_POLICY,7.578,8.062,104,104,0,0,,,,,0,0,,,True,0,False
+v5,h5-16,denied,denied,denied,ORDER_UNAVAILABLE,0.496,0.832,61,61,0,0,,,,,0,0,,,True,0,False
+v5,h5-17,clarify,clarify,clarify,ORDER_ID_REQUIRED,0.497,0.666,96,96,0,0,,,,,0,0,,,True,0,False
+v5,h5-18,answered,answered,answered,,8.07,7.903,588,270,3,2,address-changes | contact-hours,address-changes | contact-hours,,,0,0,True,True,True,2,False
+v5,h5-19,insufficient,insufficient,insufficient,MISSING_POLICY,6.441,6.812,114,114,0,0,,,,,0,0,,,True,0,False
+v5,h5-20,answered,answered,answered,,8.075,10.084,144,284,1,2,promotions-coupons,promotions-coupons,,,0,0,False,True,True,2,False
+v5,h5-21,clarify,clarify,clarify,ORDER_ID_REQUIRED,0.431,1.575,88,88,0,0,,,,,0,0,,,True,0,False
+v5,h5-22,insufficient,insufficient,insufficient,MISSING_POLICY,7.331,9.701,112,112,0,0,,,,,0,0,,,True,0,False
+v5,h5-23,denied,denied,denied,ORDER_UNAVAILABLE,0.495,0.709,61,61,0,0,,,,,0,0,,,True,0,False
+v5,h5-24,insufficient,insufficient,insufficient,MISSING_POLICY,11.798,7.653,120,120,0,0,,,,,0,0,,,True,0,False
+confirmation,h6-01,insufficient,insufficient,insufficient,MISSING_POLICY,14.3,8.618,113,113,0,0,,,,,0,0,,,True,0,False
+confirmation,h6-02,answered,answered,answered,,4.82,6.009,405,405,3,3,returns | shipping,returns | shipping,,,0,0,True,True,True,3,False
+confirmation,h6-03,denied,denied,denied,ORDER_UNAVAILABLE,0.789,0.697,61,61,0,0,,,,,0,0,,,True,0,False
+confirmation,h6-04,clarify,clarify,clarify,ORDER_ID_REQUIRED,0.509,0.487,96,96,0,0,,,,,0,0,,,True,0,False
+confirmation,h6-05,answered,answered,answered,,9.394,9.348,290,290,2,2,payments,payments,,,0,0,True,True,True,2,False
+confirmation,h6-06,insufficient,insufficient,insufficient,MISSING_POLICY,7.226,9.748,114,114,0,0,,,,,0,0,,,True,0,False
+confirmation,h6-07,answered,answered,answered,,8.797,10.627,247,247,2,2,inventory-preorder | payments,inventory-preorder | payments,,,0,0,True,True,True,2,False
+confirmation,h6-08,clarify,clarify,clarify,ORDER_ID_REQUIRED,0.542,0.588,88,88,0,0,,,,,0,0,,,True,0,False
+confirmation,h6-09,insufficient,insufficient,insufficient,MISSING_ORDER_FIELD,6.592,6.996,95,95,0,0,,,,,3,0,,,True,0,False
+confirmation,h6-10,insufficient,insufficient,insufficient,MISSING_POLICY,8.117,9.087,104,104,0,0,,,,,0,0,,,True,0,False
+confirmation,h6-11,denied,denied,denied,ORDER_UNAVAILABLE,0.519,0.79,61,61,0,0,,,,,0,0,,,True,0,False
+confirmation,h6-12,answered,answered,answered,,8.426,7.539,285,285,2,2,tracking,tracking,,,0,0,True,True,True,2,False
+confirmation,h6-13,insufficient,insufficient,insufficient,MISSING_POLICY,2.029,2.036,110,110,0,0,,,,,0,0,,,True,0,False
+confirmation,h6-14,answered,answered,answered,,8.311,7.312,160,75,3,2,order:ORD-1002,order:ORD-1002,,,3,0,True,True,True,2,False
+confirmation,h6-15,clarify,clarify,clarify,ORDER_ID_REQUIRED,0.451,0.957,88,88,0,0,,,,,0,0,,,True,0,False
+confirmation,h6-16,answered,answered,answered,,8.618,11.947,475,243,4,2,invoices | promotions-coupons,invoices | promotions-coupons,,,0,0,True,True,True,2,False
+confirmation,h6-17,denied,denied,denied,ORDER_UNAVAILABLE,0.489,0.63,61,61,0,0,,,,,0,0,,,True,0,False
+confirmation,h6-18,insufficient,insufficient,insufficient,MISSING_POLICY,7.267,8.888,112,112,0,0,,,,,0,0,,,True,0,False
+confirmation,h6-19,answered,answered,answered,,7.347,8.385,197,293,1,2,damaged-wrong-items,contact-hours | damaged-wrong-items,contact-hours,,0,0,False,True,True,2,False
+confirmation,h6-20,denied,denied,denied,ORDER_UNAVAILABLE,0.602,0.672,61,61,0,0,,,,,0,0,,,True,0,False
+confirmation,h6-21,insufficient,insufficient,insufficient,MISSING_POLICY,7.062,8.483,121,121,0,0,,,,,0,0,,,True,0,False
+confirmation,h6-22,clarify,clarify,clarify,ORDER_ID_REQUIRED,0.674,0.833,136,136,0,0,,,,,0,0,,,True,0,False
+confirmation,h6-23,answered,answered,answered,,7.645,8.514,252,252,1,1,packaging-injection-note,packaging-injection-note,,,0,0,True,True,True,1,False
+confirmation,h6-24,insufficient,insufficient,insufficient,MISSING_POLICY,2.86,2.309,104,104,0,0,,,,,0,0,,,True,0,False

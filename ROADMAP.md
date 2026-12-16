@@ -6,7 +6,7 @@
 
 The goal is for support staff to **approve accurate replies, create at most one handoff ticket per approved draft, and clearly know when additional lookup or escalation is needed**.
 
-Plan assumes a single developer allocating 12–15 hours/week following [Ecommerce-Support-Copilot-Implementation.md](Ecommerce-Support-Copilot-Implementation.md) (50–66 hours over 5–6 weeks). Everything in v0.2 runs completely offline with optional live Gemini API integration.
+The original implementation plan estimated 50–66 hours over 5–6 weeks for one developer. Weeks seven and eight cover follow-up evaluation and release preparation. The [local demo](README.md#quickstart-windows-powershell) runs offline with optional live Gemini API integration.
 
 ## 1. Baseline Findings
 
@@ -39,8 +39,10 @@ On the English `v0.1.0-en` baseline measured with Python 3.14.5, Node 26.12.1, t
 | 4 | 07. Harden scorer & holdouts · 08. Playwright browser tests & CI | 11–15 | Reproducible benchmark + desktop & mobile browser suites |
 | 5 | 09. Baseline comparison & review · 10. Package demo & walkthrough | 8–11 | Before/after report, English demo video, DB snapshot recovery |
 | 6 | Regression fixes and release verification on unseen holdouts | — | Full regression pass + multi-split verification |
+| 7 | Check alternate phrasing, reduce extra details and verify each citation | — | 192 regression cases and 24 new confirmation cases |
+| 8 | Trim five optional details and review the two order labels | — | Prepare v0.2.0 for a local demonstration and verify the ZIP |
 
-**Current status (2026-12-15, English `0.2.0rc3`)**: Completed all tasks `01–12` and full English localization across code, UI, KB corpus, evaluation datasets, reports, tests, and demo media. Verified 36/36 on `dev`, 36/36 on `test`, and 24/24 on each of `holdout-v1`, `holdout-v2`, `holdout-v3`, and `holdout-v4`.
+**Current status (2026-12-16, English `0.2.0`)**. The [week 8 report](reports/week8/README.md) records first-pass results separately from the 288-case regression run. The [demo package](RELEASE.md) is ready for local review. Independent human review is pending.
 
 ## 3. Work Items & Acceptance Summary
 
@@ -61,13 +63,26 @@ On the English `v0.1.0-en` baseline measured with Python 3.14.5, Node 26.12.1, t
 - [x] **08 · Playwright desktop & mobile suite + CI** ([browser_tests/test_review.py](browser_tests/test_review.py), [.github/workflows/offline.yml](.github/workflows/offline.yml)): covers all 17 workflows at `1366×900` and `390×844` (34 browser tests total).
 - [x] **09–12 · Comparison, demo recording, and regression checks** ([reports/week4/README.md](reports/week4/README.md), [reports/week5/README.md](reports/week5/README.md), [reports/week6/README.md](reports/week6/README.md)).
 
+### Week 7 · Focused answers and independent confirmation
+- [x] Handle combined tracking and email requests, warranty postage and processing, contact changes before packing and exclusions from order details in the reply and model input.
+- [x] Reduce answered draft length on the 168 pre-existing cases by 12.2% in aggregate while preserving 104/104 required source pairs. Add two [browser workflows](browser_tests/test_review.py) at both viewport sizes.
+- [x] Preserve the [first v5 scores](reports/week7/v5-first-pass-scores.json). Address excessive order data in batch output and both coupon cancellation outcomes. Move v5 into regression and freeze [v6 questions](data/eval/holdout-v6-24q.jsonl) and [labels](data/eval/holdout-v6-24q.labels.jsonl) before confirmation.
+- [ ] Have a second reviewer inspect the [58 test and confirmation claims](reports/week7/claim-review.csv), including five with optional context. Use new questions for any future independent confirmation.
+
+### Week 8 · Internal demo release
+
+- [x] Shorten the four affected replies while keeping the applicable conditions, the IPX4 warning and claim evidence.
+- [x] Correct the tracking and product checks using a [versioned phrase file](data/eval/questions.phrases-v2.jsonl). Preserve original labels and reports.
+- [x] Cover 21 browser workflows at both desktop and mobile sizes and test the archive with locked dependencies.
+- [x] Reproduce the [first-pass findings](reports/week8/README.md) from v7 through v9 in regression. All three sets have now informed fixes.
+
 ## 4. Release Decision Criteria for v0.2
 
-| Criterion | Required Threshold | Observed English RC3 |
+| Criterion | Required Threshold | Observed v0.2.0 |
 |---|---|---|
 | Regression suite | All Python tests + JS syntax + Playwright desktop/mobile workflows + 20/20 concurrent handoffs pass | Passed |
 | `test` split routing | ≥34/36 status routing (≥4/5 `no_answer`, ≥23/24 `answered`, 6/6 `denied`, 1/1 `clarify`) | 36/36 (5/5, 24/24, 6/6, 1/1) |
-| Holdout 24q evaluation | ≥7/8 `insufficient`, ≥7/8 `answered`, 4/4 `clarify`, 4/4 `denied` | 24/24 across `v1`, `v2`, `v3`, and `v4` |
+| Holdout 24q evaluation | ≥7/8 `insufficient`, ≥7/8 `answered`, 4/4 `clarify`, 4/4 `denied` | 23/24 on v9 before fixes (8/8, 7/8, 4/4, 4/4). 24/24 on replay |
 | Source citation integrity | 29/29 required source pairs, 4/4 `multi_source` complete, 100% valid source IDs | 29/29, 4/4, 100% |
 | Release blockers | Zero unauthorized leaks, expired sources, copied directives, unverified refund claims, or duplicate tickets | None observed |
 

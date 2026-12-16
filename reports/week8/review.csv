@@ -1,0 +1,58 @@
+id,question,rc4,release,old_positions,sources
+test-dp-04,"If an order has already been handed over to the carrier and the customer wants to change the address to another province or city, how should staff handle it?",After carrier handover: changing the address within the same province or city may add 1 to 2 business days to the estimated delivery date depending on courier routes; changing to another province or city requires staff to create an internal handoff ticket to verify rerouting availability and any carrier surcharges.,After carrier handover: changing to another province or city requires staff to create an internal handoff ticket to verify rerouting availability and any carrier surcharges.,1,address-changes
+test-dp-07,What water resistance rating does Bluetooth Headphones Pro X1 have and can it be used for swimming or submerged in water?,"Bluetooth Headphones Pro X1 supports Bluetooth 5.3 connectivity, up to 28 hours of total battery life with the charging case, and IPX4 splash resistance (resistant to sweat and light water splashes; do not use for swimming or submerge in water).",Bluetooth Headphones Pro X1 supports IPX4 splash resistance (resistant to sweat and light water splashes; do not use for swimming or submerge in water).,1,product-audio-pro
+test-ms-01,"Can an in_transit order be canceled mid-transit, and if received and the customer changes their mind, how many days is the return window?","Change-of-mind returns: customers may submit a return request within 14 calendar days from the delivery date, provided all policy conditions are met.
+
+Eligibility conditions: items must have original tags and labels intact, be unused, include complete packaging and accessories, and have a Shop A order ID or purchase invoice.
+
+Once an order has moved to in_transit or delivered status, mid-transit cancellation is not supported on the order.
+
+Customers may refuse delivery when the courier contacts them or follow the return policy after receiving the parcel.","Change-of-mind returns: customers may submit a return request within 14 calendar days from the delivery date, provided all policy conditions are met.
+
+Once an order has moved to in_transit or delivered status, mid-transit cancellation is not supported on the order.",2 | 4,cancellations | returns
+test-oa-03,Does order ORD-2001 have a tracking number yet and what is the estimated delivery date?,"ORD-2001 · No tracking number recorded yet.
+
+ORD-2001 · Estimated delivery date is 2026-12-16.","ORD-2001 · No tracking number recorded yet.
+
+ORD-2001 · Estimated delivery date is 2026-12-16.",,order:ORD-2001
+test-oa-04,Check the products and total amount for order ORD-3001.,"ORD-3001 · Items include Eye-Care LED Desk Lamp B2.
+
+ORD-3001 · Total amount is 420000 VND.","ORD-3001 · Items include Eye-Care LED Desk Lamp B2.
+
+ORD-3001 · Total amount is 420000 VND.",,order:ORD-3001
+h6-02,"For Shop B, what is the free shipping threshold and how much is the return collection fee if I change my mind?","Shop B's store-specific return policy: customers may submit a return request within 30 days from the delivery date provided the item is unused, has intact tags and labels, and includes a Shop B purchase invoice.
+
+The return collection fee for change-of-mind returns at Shop B is 20,000 VND per pickup.
+
+Shop B applies a flat 20,000 VND nationwide shipping fee and free shipping on orders from 300,000 VND.","The return collection fee for change-of-mind returns at Shop B is 20,000 VND per pickup.
+
+Shop B applies a flat 20,000 VND nationwide shipping fee and free shipping on orders from 300,000 VND.",1,returns | shipping
+h7-11,"Shop A shipped the wrong model. What unboxing video must I provide, and who covers the return collection fee?",Insufficient evidence in active policies regarding the requested pricing or fee. Please escalate to a human specialist.,"The customer must provide photos of the package condition, shipping label, and a continuous unedited unboxing video so the support team can verify and send a replacement or missing accessories.
+
+For returns or warranty service due to manufacturer technical defects, transit damage, or wrong items sent by Shop A, Shop A covers 100% of return collection and replacement shipping fees.",,damaged-wrong-items | return-shipping-fees
+h7-14,Could you list the SKU and the estimated delivery date for ORD-2001? Please leave out the tracking number and the price.,"ORD-2001 · Estimated delivery date is 2026-12-16.
+
+ORD-2001 · Items include AUDIO-PRO-X1.
+
+ORD-2001 · Total amount is 1780000 VND.","ORD-2001 · Estimated delivery date is 2026-12-16.
+
+ORD-2001 · Items include AUDIO-PRO-X1.",,order:ORD-2001
+h7-20,"How does Shop A send COD refunds, and how long can tracking updates lag between the carrier and the shop?","Refund processing time at Shop A is 5 to 7 business days from the date the warehouse receives the returned item and confirms it meets return eligibility (or after an eligible order cancellation request is approved).
+
+Tracking status updates between the carrier and Shop A's system may lag by 2 to 4 hours when parcels pass through sorting hubs.","Refunds are returned to the original payment method (card, e-wallet, or bank transfer for COD orders after the customer confirms their bank account number).
+
+Tracking status updates between the carrier and Shop A's system may lag by 2 to 4 hours when parcels pass through sorting hubs.",,refunds | tracking
+h8-13,"Do I have to pay an additional shipping fee when Shop A initiates a split shipment, and what hotline can I call?",Insufficient evidence in active policies regarding the requested pricing or fee. Please escalate to a human specialist.,"Customers do not pay any additional shipping fee when Shop A initiates a split shipment into multiple parcels.
+
+Official mock contact channels for Shop A: hotline 1900-0001 and email support@shop-a.example.",,contact-hours | split-shipments
+h8-16,"Can I update my delivery address before the warehouse packs the order, and what if I change it within the same city after carrier handover?","Changing the delivery address or contact phone number is supported free of charge before the warehouse packs and dispatches the order.
+
+After carrier handover: changing the address within the same province or city may add 1 to 2 business days to the estimated delivery date depending on courier routes; changing to another province or city requires staff to create an internal handoff ticket to verify rerouting availability and any carrier surcharges.","Changing the delivery address or contact phone number is supported free of charge before the warehouse packs and dispatches the order.
+
+After carrier handover: changing the address within the same province or city may add 1 to 2 business days to the estimated delivery date depending on courier routes.",,address-changes
+h9-10,I need the product name and the current status of ORD-1002 for a return form. Skip the tracking number and the amount.,Insufficient evidence in active policies regarding return window and conditions. Please escalate to a human specialist.,"ORD-1002 · Current status is return_received.
+
+ORD-1002 · Items include SmartKettle 1.7L Electric Kettle.",,order:ORD-1002
+h9-17,"If tracking is stalled for over 48 business hours, what should staff do and what are Shop A's support hours on Sunday?","If a tracking number has no new updates for more than 48 business hours, staff must create a handoff ticket to coordinate an investigation with the carrier.","If a tracking number has no new updates for more than 48 business hours, staff must create a handoff ticket to coordinate an investigation with the carrier.
+
+Shop A Customer Support operates from 08:30 to 21:00 every day of the week (including Saturday and Sunday, except statutory holidays).",,contact-hours | tracking

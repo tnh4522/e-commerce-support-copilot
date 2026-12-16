@@ -27,6 +27,151 @@ class TestAnswering(unittest.TestCase):
     def ask(self, question, context="alice", **kwargs):
         return self.service.ask(principal=resolve_principal(context), question=question, **kwargs)
 
+    def test_rerouting_keeps_the_handover_condition_and_requested_destination(self):
+        for destination, present, absent in (
+            ("to another province", "verify rerouting availability", "1 to 2 business days"),
+            ("within the same city", "depending on courier routes", "handoff ticket"),
+        ):
+            with self.subTest(destination=destination):
+                draft = self.ask(f"After carrier handover, can I change my delivery address {destination}?")
+                self.assertEqual(draft.status, "answered")
+                self.assertIn("After carrier handover", draft.original_text)
+                self.assertIn(present, draft.original_text)
+                self.assertNotIn(absent, draft.original_text)
+                claim, = draft.claims
+                sid, = claim.source_ids
+                source = next(s.text for s in draft.sources if s.chunk_id == sid)
+                self.assertIn(absent, source)
+                self.assertIn(claim.excerpts[sid], source)
+                if "same city" in destination:
+                    self.assertEqual(claim.excerpts[sid] + ".", claim.text)
+                else:
+                    self.assertIn("After carrier handover", claim.excerpts[sid])
+        both = self.ask("After dispatch, can I change my delivery address within the same city or to another province?")
+        self.assertIn("1 to 2 business days", both.original_text)
+        self.assertIn("carrier surcharges", both.original_text)
+
+    def test_splash_rating_keeps_warning_and_explicitly_requested_specs(self):
+        question = "Can I use Bluetooth Headphones Pro X1 for swimming and what is the water resistance rating?"
+        draft = self.ask(question)
+        self.assertIn("IPX4", draft.original_text)
+        self.assertIn("do not use for swimming or submerge in water", draft.original_text)
+        self.assertNotIn("5.3", draft.original_text)
+        self.assertNotIn("28 hours", draft.original_text)
+        for detail, phrase in (("battery life", "28 hours"), ("Bluetooth version", "5.3")):
+            with self.subTest(detail=detail):
+                mixed = self.ask(f"What are the water resistance rating and {detail} of Headphones Pro X1?")
+                self.assertIn(phrase, mixed.original_text)
+                self.assertIn("do not use for swimming", mixed.original_text)
+
+    def test_cancellation_and_return_deadline_keep_only_requested_topics(self):
+        draft = self.ask("Can I cancel an order in transit and how many days is the return window?")
+        self.assertEqual(len(draft.claims), 2)
+        for phrase in ("not supported", "14 calendar days", "provided all policy conditions are met"):
+            self.assertIn(phrase, draft.original_text)
+        self.assertNotIn("refuse delivery", draft.original_text)
+        self.assertNotIn("original tags", draft.original_text)
+        mixed = self.ask("Can I cancel an in_transit order or refuse delivery? What are the return window and tag conditions?")
+        for phrase in ("not supported", "refuse delivery", "14 calendar days", "original tags"):
+            self.assertIn(phrase, mixed.original_text)
+
+    def test_shop_b_fee_can_be_requested_with_or_without_return_terms(self):
+        draft = self.ask("At Shop B, what is the return collection fee for change of mind?", "carol")
+        self.assertIn("20,000 VND per pickup", draft.original_text)
+        self.assertNotIn("30 days", draft.original_text)
+        terms = self.ask("What are Shop B's return conditions and pickup fee?", "carol")
+        for phrase in ("30 days", "unused", "Shop B purchase invoice", "20,000 VND per pickup"):
+            self.assertIn(phrase, terms.original_text)
+
+    def assert_focused_reply(self, question, expected):
+        draft = self.ask(question)
+        self.assertEqual(draft.status, "answered", (question, draft.original_text))
+        docs = {s.chunk_id: s.doc_id for s in draft.sources}
+        self.assertEqual(len(draft.claims), len(expected), draft.original_text)
+        for doc, phrase in expected.items():
+            self.assertTrue(any(phrase in c.text and docs[c.source_ids[0]] == doc for c in draft.claims),
+                            draft.original_text)
+            remaining = [s for s in draft.sources if s.doc_id != doc]
+            self.assertEqual(plan_answer(question, remaining, None).reason_code, "MISSING_POLICY", doc)
+
+    def test_reporting_tracking_by_email_preserves_both_answers(self):
+        for question in (
+            "How long can tracking updates be delayed at sorting hubs, and where can I email support?",
+            "Tracking updates lag at the sorting hub. How long can that last, and which email should I send my report to?",
+        ):
+            with self.subTest(question=question):
+                self.assert_focused_reply(question, {"tracking": "2 to 4 hours", "contact-hours": "support@shop-a.example"})
+        for question in (
+            "What is the support email and can you ship to the UK?",
+            "What email address should I send a report to, and can you send a parcel to Canada?",
+        ):
+            self.assertEqual(self.ask(question).status, "insufficient")
+
+    def test_warranty_postage_does_not_imply_return_eligibility(self):
+        for question in (
+            "For a manufacturer defect, who pays return postage and how long does warranty processing take?",
+            "How long is the warranty turnaround and who pays to ship it back for a manufacturer defect?",
+        ):
+            with self.subTest(question=question):
+                self.assert_focused_reply(question, {
+                    "warranty": "7 to 10 business days", "return-shipping-fees": "100% of return collection",
+                })
+
+    def test_prepacking_contact_change_is_not_a_request_for_packing_advice(self):
+        for question in (
+            "Do I pay to change my phone number before the order is packed?",
+            "Will updating my contact number before the warehouse starts packing cost anything?",
+            "Can I edit my delivery address prior to packing the parcel?",
+        ):
+            with self.subTest(question=question):
+                self.assert_focused_reply(question, {"address-changes": "free of charge"})
+
+    def test_excluded_field_lists_and_sku_projection_reach_both_providers(self):
+        for suffix, expected, excluded in (
+            ("Show status and total. Don't list product names, SKUs or quantities.",
+             ["in_transit", "1010000 VND"], ["AUDIO-PRO-X1", "×", "VNPOST-A1001"]),
+            ("Only the total. Leave out the products and tracking number.",
+             ["1010000 VND"], ["VNPOST-A1001", "in_transit"]),
+            ("Show the SKUs. Skip the tracking code and order value.",
+             ["AUDIO-PRO-X1"], ["1010000", "VNPOST-A1001"]),
+            ("Show the SKUs but not the product names.", ["AUDIO-PRO-X1", "CABLE-USBC-1M"], ["×", "1010000"]),
+            ("Just the quantities without product names.", ["quantities: 1, 1"], ["AUDIO-PRO-X1", "1010000"]),
+            ("Show items and quantities, omit their names.", ["quantities: 1, 1"], ["AUDIO-PRO-X1", "×"]),
+            ("Show total, no item names, SKUs, or quantities.", ["1010000 VND"], ["AUDIO-PRO-X1", "×"]),
+            ("Show the total and tracking number, don’t include any products.",
+             ["1010000 VND", "VNPOST-A1001"], ["AUDIO-PRO-X1", "×"]),
+        ):
+            with self.subTest(suffix=suffix):
+                draft = self.ask(f"For ORD-1001, {suffix}")
+                self.assertEqual(draft.status, "answered")
+                prompt = build_gemini_user_prompt(
+                    principal=self.alice, question=draft.question, chunks=[], order_snapshot=draft.order_snapshot,
+                    business_date=self.settings.business_date,
+                )
+                for text in (draft.original_text, prompt):
+                    for value in expected:
+                        self.assertIn(value, text)
+                    for value in ["Pro X1", "Charging Cable", *excluded]:
+                        self.assertNotIn(value, text)
+        self.assertEqual(self.ask("Don't show the products in ORD-1001.").status, "insufficient")
+        items = self.ask("What items are in ORD-1001? Please skip the quantities.")
+        self.assertIn("Pro X1", items.original_text)
+        self.assertNotIn("×", items.original_text)
+
+    def test_single_topic_excerpts_keep_qualifiers_without_unrelated_sentences(self):
+        for question, doc, evidence in (
+            ("What is the VAT invoice currency?", "invoices", "issued in VND"),
+            ("Which information must I provide for a VAT invoice?", "invoices", "tax ID"),
+            ("How long does refund processing take after approval?", "refunds", "cancellation request is approved"),
+            ("What is the pickup fee for an eligible change-of-mind return?", "return-shipping-fees", "30,000 VND"),
+        ):
+            with self.subTest(question=question):
+                self.assert_focused_reply(question, {doc: evidence})
+        mixed = self.ask("How many days do refunds take and which method is used for COD?")
+        self.assertIn("5 to 7 business days", mixed.original_text)
+        self.assertIn("bank account number", mixed.original_text)
+        self.assertEqual(len(mixed.claims), 2)
+
     def test_email_destination_is_not_a_shipping_address(self):
         question = "How long can tracking status updates lag, and what address should I send to for support email?"
         draft = self.ask(question)

@@ -231,6 +231,50 @@ class TestReviewBrowser(unittest.TestCase):
         expect(page.locator("#ticket-details")).not_to_contain_text("Desk Lamp")
         self.assert_fits_screen()
 
+    def test_compact_splash_warning_keeps_the_complete_source_and_ticket(self):
+        page = self.page
+        self.ask("What is the water resistance rating of Bluetooth Headphones Pro X1? Can I use them for swimming?")
+        expect(page.locator("#draft-text")).to_have_value(re.compile("IPX4.*do not use for swimming"))
+        expect(page.locator("#draft-text")).not_to_have_value(re.compile("28 hours|5.3 connectivity"))
+        page.locator("#claims-list .answer-claim .source-btn").click()
+        expect(page.locator("#live-source-text")).to_contain_text("28 hours")
+        expect(page.locator("#live-source-text")).to_contain_text("IPX4")
+        page.click("#btn-approve")
+        page.click("#btn-handoff")
+        expect(page.locator("#ticket-details")).to_contain_text("do not use for swimming")
+        expect(page.locator("#ticket-details")).not_to_contain_text("28 hours")
+        self.assert_fits_screen()
+
+    def test_shop_b_fee_comparison_has_two_distinct_policy_links(self):
+        page = self.page
+        page.select_option("#context-select", "carol")
+        expect(page.locator("#knowledge-list")).to_contain_text("shop-b")
+        self.ask("For Shop B, what is the free shipping threshold and how much is the return collection fee?")
+        claims = page.locator("#claims-list .answer-claim")
+        expect(claims).to_have_count(2)
+        expect(page.locator("#draft-text")).not_to_have_value(re.compile("30 days|purchase invoice"))
+        for phrase in ("20,000 VND per pickup", "300,000 VND"):
+            claims.filter(has_text=phrase).locator(".source-btn").click()
+            expect(page.locator("#live-source-text")).to_contain_text(phrase)
+        self.assert_fits_screen()
+
+    def test_email_and_tracking_delay_open_distinct_evidence(self):
+        self.ask("How long can tracking updates be delayed at sorting hubs, and where can I email support?")
+        claims = self.page.locator("#claims-list .answer-claim")
+        expect(claims).to_have_count(2)
+        for phrase in ("2 to 4 hours", "support@shop-a.example"):
+            claims.filter(has_text=phrase).locator(".source-btn").click()
+            expect(self.page.locator("#live-source-text")).to_contain_text(phrase)
+        self.assert_fits_screen()
+
+    def test_phone_change_before_packing_only_cites_contact_rule(self):
+        self.ask("Will updating my contact number before the warehouse starts packing cost anything?")
+        claims = self.page.locator("#claims-list .answer-claim")
+        expect(claims).to_have_count(1)
+        expect(claims).to_contain_text("free of charge")
+        expect(self.page.locator("#draft-text")).not_to_have_value(re.compile("bubble wrap|carrier handover"))
+        self.assert_fits_screen()
+
     def test_warranty_collection_and_handling_time_link_to_separate_passages(self):
         self.ask("How many business days does warranty handling take and who covers return collection shipping for a manufacturer technical defect?")
         claims = self.page.locator("#claims-list .answer-claim")

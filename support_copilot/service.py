@@ -6,7 +6,7 @@ import json
 import sqlite3
 import uuid
 
-from .answering import order_facts, plan_answer, sentences, supported_values
+from .answering import claim_excerpt, order_facts, plan_answer, supported_values
 from .config import Settings
 from .db import utc_now_iso, write_transaction
 from .embeddings import GeminiEmbeddingClient
@@ -288,12 +288,7 @@ class SupportCopilotService:
             if bad:
                 rejected_ids.extend(bad)
                 continue
-            # Only exact, complete sentences qualify as verbatim quotes.
-            # Preserve context (including negation) for model paraphrases.
-            excerpts = {
-                sid: claim.text if claim.text in sentences(evidence[sid]) else evidence[sid]
-                for sid in claim.source_ids
-            }
+            excerpts = {sid: claim_excerpt(claim.text, evidence[sid]) for sid in claim.source_ids}
             if not supported_values(claim.text, "\n".join(excerpts.values()), order_snapshot):
                 return gen_out.model_copy(update={
                     "status": "provider_error",

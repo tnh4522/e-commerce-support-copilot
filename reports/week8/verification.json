@@ -1,0 +1,56 @@
+{
+  "first_pass_package_sha256": {
+    "v7": "75ba82aaf8a652e198909f7676e3f20a209ca1bccc955962cc06dd587ad1447c",
+    "v8": "9b9ad2806dce7df1d7e9bad8f41e19b1cee3d35456472a7e2b1ecef036cf0fac",
+    "v9": "6c17d72c94a5324f178189c575d12e7460b10dde252f8d437c46e1523bb55de9"
+  },
+  "final_package_sha256": "b1bb308631fa095876ec35d81d9f18ae559b4392e1124d97651889f7a834c3aa",
+  "matching_predictions": 288,
+  "python": [
+    "3.12.16",
+    "3.14.5"
+  ],
+  "targeted": {
+    "questions": 4,
+    "matched_answers": 4,
+    "rc4_chars": 1526,
+    "release_chars": 782,
+    "rc4_claims": 9,
+    "release_claims": 6,
+    "reduction_percent": 48.8
+  },
+  "test": {
+    "questions": 36,
+    "matched_answers": 24,
+    "rc4_chars": 5724,
+    "release_chars": 5193,
+    "rc4_claims": 42,
+    "release_claims": 40,
+    "reduction_percent": 9.3
+  },
+  "week7": {
+    "questions": 216,
+    "matched_answers": 95,
+    "rc4_chars": 23082,
+    "release_chars": 21669,
+    "rc4_claims": 171,
+    "release_claims": 166,
+    "reduction_percent": 6.1
+  },
+  "all": {
+    "questions": 288,
+    "matched_answers": 116,
+    "rc4_chars": 28848,
+    "release_chars": 26545,
+    "rc4_claims": 212,
+    "release_claims": 205,
+    "reduction_percent": 8.0
+  },
+  "totals": {
+    "answered": 119,
+    "claims": 211,
+    "cited": 164,
+    "found": 164,
+    "required": 164
+  }
+}

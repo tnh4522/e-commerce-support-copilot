@@ -30,12 +30,20 @@ class Statement(BaseModel):
     excerpts: dict[str, str] = Field(default_factory=dict)
 
 
+class OrderReference(BaseModel, extra="forbid"):
+    """Batch-only representation. Older reports contain a full OrderSnapshot."""
+
+    kind: Literal["reference"]
+    source_id: str = Field(min_length=1)
+    order_id: str = Field(min_length=1)
+
+
 class Prediction(BaseModel):
     status: Literal["answered", "insufficient", "clarify", "denied", "provider_error"]
     original_text: str = Field(min_length=1)
     claims: list[Statement]
     retrieved_sources: list[Retrieved]
-    order_snapshot: OrderSnapshot | None
+    order_snapshot: OrderReference | OrderSnapshot | None
     usage: dict[str, Any] = Field(default_factory=dict)
 
 

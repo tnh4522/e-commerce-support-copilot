@@ -14,7 +14,7 @@ from .config import DEFAULT_EVAL_PATH, Settings
 from .eval_checks import Reference, group_predictions, leaked_markers, valid_prediction
 from .evidence import contains_directive
 from .reporting import report_destination, text_sha256
-from .run_batch import load_eval_questions
+from .run_batch import evaluation_labels, load_eval_questions
 from .text_utils import normalize_text
 
 
@@ -284,7 +284,6 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     eval_path = Path(args.eval_path) if args.eval_path else DEFAULT_EVAL_PATH
-    gold_questions = load_eval_questions(eval_path, split=args.split)
     prediction_bundle = json.loads(Path(args.predictions).read_text(encoding="utf-8"))
     if not isinstance(prediction_bundle, dict) or not isinstance(prediction_bundle.get("metadata", {}), dict):
         parser.error("Invalid prediction bundle or metadata")
@@ -292,9 +291,12 @@ def main(argv: list[str] | None = None) -> int:
     dataset_hash = metadata.get("dataset_sha256")
     if dataset_hash and dataset_hash != text_sha256(eval_path):
         parser.error("Evaluation dataset SHA-256 differs from the prediction bundle.")
-    labels = eval_path.with_suffix(".labels.jsonl")
-    if metadata.get("labels_sha256") != (text_sha256(labels) if labels.exists() else None):
+    legacy = (eval_path.resolve() == DEFAULT_EVAL_PATH.resolve()
+              and metadata.get("dataset_version") == "eval-v1-72q" and bool(dataset_hash))
+    labels = None if legacy else evaluation_labels(eval_path)
+    if metadata.get("labels_sha256") != (text_sha256(labels) if labels else None):
         parser.error("Evaluation labels SHA-256 differs from the prediction bundle.")
+    gold_questions = load_eval_questions(eval_path, split=args.split, with_labels=not legacy)
 
     report = score_predictions(
         gold_questions=gold_questions,

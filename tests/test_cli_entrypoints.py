@@ -14,7 +14,7 @@ from unittest.mock import patch
 
 import httpx
 
-from support_copilot.config import DEFAULT_EVAL_PATH
+from support_copilot.config import DEFAULT_EVAL_PATH, PROJECT_ROOT
 from support_copilot.embeddings import main as embeddings_main
 from support_copilot.evaluate import main as evaluate_main
 from support_copilot.manage_kb import main as manage_kb_main
@@ -65,12 +65,30 @@ class TestCLIEntrypoints(unittest.TestCase):
         self.assertEqual(rc_eval, 0)
         report = json.loads(eval_path.read_text(encoding="utf-8"))
         self.assertEqual(report["summary"]["total_questions"], 36)
+        self.assertEqual(report["run_metadata"]["dataset_version"], "eval-v2-72q")
+        self.assertEqual(report["summary"]["diagnostic_only"]["expected_phrases_match"]["matched"], 24)
         self.assertTrue(csv_path.exists())
         with csv_path.open("r", encoding="utf-8-sig", newline="") as f:
             rows = list(csv.DictReader(f))
         self.assertEqual(len(rows), 36)
         self.assertEqual(rows[0]["relevance_0_2"], "")
         self.assertEqual(rows[0]["citation_entailment_0_2"], "")
+
+        bundle = json.loads(pred_path.read_text(encoding="utf-8"))
+        bundle["metadata"]["labels_sha256"] = None
+        pred_path.write_text(json.dumps(bundle), encoding="utf-8")
+        with contextlib.redirect_stderr(io.StringIO()) as errors, self.assertRaises(SystemExit):
+            evaluate_main(["--predictions", str(pred_path), "--output", str(self.tmp_dir / "blocked.json")])
+        self.assertIn("labels SHA-256", errors.getvalue())
+
+    def test_archived_v1_predictions_keep_original_phrase_checks(self):
+        archived = PROJECT_ROOT / "reports/baseline-test.json"
+        score = self.tmp_dir / "v1.json"
+        self.assertEqual(evaluate_main(["--predictions", str(archived), "--output", str(score)]), 0)
+        report = json.loads(score.read_text(encoding="utf-8"))
+        self.assertEqual(report["run_metadata"]["dataset_version"], "eval-v1-72q")
+        self.assertIsNone(report["run_metadata"]["labels_sha256"])
+        self.assertTrue(next(r for r in report["per_question"] if r["id"] == "test-oa-04")["diagnostic_phrases_ok"])
 
     def test_cli_rejects_frozen_output_paths_before_running(self) -> None:
         # A future failure of the guard must not overwrite the real archive.

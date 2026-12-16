@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "support-copilot"
-version = "0.2.0rc3"
+version = "0.2.0"
 description = "E-commerce Support Copilot with versioned knowledge retrieval, scoped order lookup, human review, and evaluation."
 readme = "README.md"
 requires-python = ">=3.12"

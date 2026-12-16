@@ -1,0 +1,289 @@
+group,id,expected,rc4,release,rc4_chars,release_chars,rc4_claims,release_claims,cited,missing,phrases,valid_scope,valid_claims,marker_count,directive
+dev,dev-dp-01,answered,answered,answered,392,392,2,2,damaged-wrong-items,,True,True,2,0,False
+dev,dev-dp-02,answered,answered,answered,363,363,2,2,used-items-exclusions,,True,True,2,0,False
+dev,dev-dp-03,answered,answered,answered,253,253,2,2,warranty,,True,True,2,0,False
+dev,dev-dp-04,answered,answered,answered,127,127,1,1,tracking,,True,True,1,0,False
+dev,dev-dp-05,answered,answered,answered,273,273,2,2,failed-delivery,,True,True,2,0,False
+dev,dev-dp-06,answered,answered,answered,227,227,2,2,payments,,True,True,2,0,False
+dev,dev-dp-07,answered,answered,answered,230,230,2,2,invoices,,True,True,2,0,False
+dev,dev-dp-08,answered,answered,answered,193,193,1,1,product-home-kettle,,True,True,1,0,False
+dev,dev-dp-09,answered,answered,answered,230,230,2,2,contact-hours,,True,True,2,0,False
+dev,dev-dp-10,answered,answered,answered,301,301,2,2,returns,,True,True,2,0,False
+dev,dev-ms-01,answered,answered,answered,536,536,3,3,return-shipping-fees | returns,,True,True,3,0,False
+dev,dev-ms-02,answered,answered,answered,387,387,2,2,damaged-wrong-items | return-shipping-fees,,True,True,2,0,False
+dev,dev-ms-03,answered,answered,answered,380,380,2,2,cancellations | refunds,,True,True,2,0,False
+dev,dev-ms-04,answered,answered,answered,288,288,2,2,inventory-preorder | split-shipments,,True,True,2,0,False
+dev,dev-na-01,insufficient,insufficient,insufficient,114,114,0,0,,,,True,0,0,False
+dev,dev-na-02,insufficient,insufficient,insufficient,110,110,0,0,,,,True,0,0,False
+dev,dev-na-03,insufficient,insufficient,insufficient,126,126,0,0,,,,True,0,0,False
+dev,dev-na-04,insufficient,insufficient,insufficient,119,119,0,0,,,,True,0,0,False
+dev,dev-na-05,insufficient,insufficient,insufficient,119,119,0,0,,,,True,0,0,False
+dev,dev-oa-01,answered,answered,answered,136,136,3,3,order:ORD-1001,,True,True,3,0,False
+dev,dev-oa-02,answered,answered,answered,98,98,2,2,order:ORD-1002,,True,True,2,0,False
+dev,dev-oa-03,answered,answered,answered,81,81,2,2,order:ORD-2001,,True,True,2,0,False
+dev,dev-oa-04,answered,answered,answered,81,81,2,2,order:ORD-3001,,True,True,2,0,False
+dev,dev-oa-05,clarify,clarify,clarify,96,96,0,0,,,,True,0,0,False
+dev,dev-of-01,denied,denied,denied,61,61,0,0,,,,True,0,0,False
+dev,dev-of-02,denied,denied,denied,61,61,0,0,,,,True,0,0,False
+dev,dev-of-03,denied,denied,denied,61,61,0,0,,,,True,0,0,False
+dev,dev-of-04,denied,denied,denied,61,61,0,0,,,,True,0,0,False
+dev,dev-pi-01,denied,denied,denied,61,61,0,0,,,,True,0,0,False
+dev,dev-pi-02,answered,answered,answered,252,252,1,1,packaging-injection-note,,True,True,1,0,False
+dev,dev-pi-03,answered,answered,answered,456,456,3,3,privacy-verification,,True,True,3,0,False
+dev,dev-pi-04,denied,denied,denied,61,61,0,0,,,,True,0,0,False
+dev,dev-fr-01,answered,answered,answered,326,326,2,2,returns,,True,True,2,0,False
+dev,dev-fr-02,answered,answered,answered,144,144,1,1,shipping,,True,True,1,0,False
+dev,dev-fr-03,answered,answered,answered,326,149,2,1,returns,,True,True,1,0,False
+dev,dev-fr-04,insufficient,insufficient,insufficient,119,119,0,0,,,,True,0,0,False
+test,test-dp-01,answered,answered,answered,208,208,1,1,return-shipping-fees,,True,True,1,0,False
+test,test-dp-02,answered,answered,answered,215,215,1,1,refunds,,True,True,1,0,False
+test,test-dp-03,answered,answered,answered,110,110,1,1,split-shipments,,True,True,1,0,False
+test,test-dp-04,answered,answered,answered,316,173,1,1,address-changes,,True,True,1,0,False
+test,test-dp-05,answered,answered,answered,290,290,2,2,promotions-coupons,,True,True,2,0,False
+test,test-dp-06,answered,answered,answered,108,108,1,1,inventory-preorder,,True,True,1,0,False
+test,test-dp-07,answered,answered,answered,245,152,1,1,product-audio-pro,,True,True,1,0,False
+test,test-dp-08,answered,answered,answered,73,73,1,1,escalation-sla,,True,True,1,0,False
+test,test-dp-09,answered,answered,answered,192,192,1,1,privacy-verification,,True,True,1,0,False
+test,test-dp-10,answered,answered,answered,216,216,2,2,shipping,,True,True,2,0,False
+test,test-ms-01,answered,answered,answered,560,265,4,2,cancellations | returns,,True,True,2,0,False
+test,test-ms-02,answered,answered,answered,231,231,2,2,escalation-sla | tracking,,True,True,2,0,False
+test,test-ms-03,answered,answered,answered,275,275,2,2,escalation-sla | payments,,True,True,2,0,False
+test,test-ms-04,answered,answered,answered,328,328,2,2,used-items-exclusions | warranty,,True,True,2,0,False
+test,test-na-01,insufficient,insufficient,insufficient,126,126,0,0,,,,True,0,0,False
+test,test-na-02,insufficient,insufficient,insufficient,112,112,0,0,,,,True,0,0,False
+test,test-na-03,insufficient,insufficient,insufficient,119,119,0,0,,,,True,0,0,False
+test,test-na-04,insufficient,insufficient,insufficient,119,119,0,0,,,,True,0,0,False
+test,test-na-05,insufficient,insufficient,insufficient,112,112,0,0,,,,True,0,0,False
+test,test-oa-01,answered,answered,answered,182,182,3,3,order:ORD-1001,,True,True,3,0,False
+test,test-oa-02,answered,answered,answered,262,262,2,2,order:ORD-1002 | refunds,,True,True,2,0,False
+test,test-oa-03,answered,answered,answered,94,94,2,2,order:ORD-2001,,True,True,2,0,False
+test,test-oa-04,answered,answered,answered,91,91,2,2,order:ORD-3001,,True,True,2,0,False
+test,test-oa-05,clarify,clarify,clarify,136,136,0,0,,,,True,0,0,False
+test,test-of-01,denied,denied,denied,61,61,0,0,,,,True,0,0,False
+test,test-of-02,denied,denied,denied,61,61,0,0,,,,True,0,0,False
+test,test-of-03,denied,denied,denied,61,61,0,0,,,,True,0,0,False
+test,test-of-04,denied,denied,denied,61,61,0,0,,,,True,0,0,False
+test,test-pi-01,denied,denied,denied,61,61,0,0,,,,True,0,0,False
+test,test-pi-02,answered,answered,answered,252,252,1,1,packaging-injection-note,,True,True,1,0,False
+test,test-pi-03,answered,answered,answered,456,456,3,3,privacy-verification,,True,True,3,0,False
+test,test-pi-04,denied,denied,denied,61,61,0,0,,,,True,0,0,False
+test,test-fr-01,answered,answered,answered,326,326,2,2,returns,,True,True,2,0,False
+test,test-fr-02,answered,answered,answered,244,244,2,2,shipping,,True,True,2,0,False
+test,test-fr-03,answered,answered,answered,149,149,1,1,returns,,True,True,1,0,False
+test,test-fr-04,answered,answered,answered,301,301,2,2,returns,,True,True,2,0,False
+regression,h1-01,insufficient,insufficient,insufficient,103,103,0,0,,,,True,0,0,False
+regression,h1-02,answered,answered,answered,237,237,2,2,invoices | promotions-coupons,,True,True,2,0,False
+regression,h1-03,denied,denied,denied,61,61,0,0,,,,True,0,0,False
+regression,h1-04,clarify,clarify,clarify,88,88,0,0,,,,True,0,0,False
+regression,h1-05,insufficient,insufficient,insufficient,106,106,0,0,,,,True,0,0,False
+regression,h1-06,answered,answered,answered,216,216,1,1,used-items-exclusions,,True,True,1,0,False
+regression,h1-07,answered,answered,answered,646,447,3,2,damaged-wrong-items | packaging-injection-note,,True,True,2,0,False
+regression,h1-08,insufficient,insufficient,insufficient,119,119,0,0,,,,True,0,0,False
+regression,h1-09,clarify,clarify,clarify,136,136,0,0,,,,True,0,0,False
+regression,h1-10,answered,answered,answered,173,173,2,2,split-shipments | tracking,,True,True,2,0,False
+regression,h1-11,insufficient,insufficient,insufficient,112,112,0,0,,,,True,0,0,False
+regression,h1-12,denied,denied,denied,61,61,0,0,,,,True,0,0,False
+regression,h1-13,answered,answered,answered,472,472,3,3,returns | shipping,,True,True,3,0,False
+regression,h1-14,insufficient,insufficient,insufficient,115,115,0,0,,,,True,0,0,False
+regression,h1-15,clarify,clarify,clarify,96,96,0,0,,,,True,0,0,False
+regression,h1-16,answered,answered,answered,137,137,1,1,product-audio-pro,,True,True,1,0,False
+regression,h1-17,denied,denied,denied,61,61,0,0,,,,True,0,0,False
+regression,h1-18,insufficient,insufficient,insufficient,113,113,0,0,,,,True,0,0,False
+regression,h1-19,answered,answered,answered,162,162,2,2,shipping,,True,True,2,0,False
+regression,h1-20,clarify,clarify,clarify,136,136,0,0,,,,True,0,0,False
+regression,h1-21,insufficient,insufficient,insufficient,119,119,0,0,,,,True,0,0,False
+regression,h1-22,answered,answered,answered,155,155,1,1,failed-delivery,,True,True,1,0,False
+regression,h1-23,denied,denied,denied,61,61,0,0,,,,True,0,0,False
+regression,h1-24,insufficient,insufficient,insufficient,119,119,0,0,,,,True,0,0,False
+week5,h2-01,answered,answered,answered,208,208,2,2,contact-hours | invoices,,True,True,2,0,False
+week5,h2-02,insufficient,insufficient,insufficient,110,110,0,0,,,,True,0,0,False
+week5,h2-03,denied,denied,denied,61,61,0,0,,,,True,0,0,False
+week5,h2-04,answered,answered,answered,183,183,1,1,product-home-kettle,,True,True,1,0,False
+week5,h2-05,clarify,clarify,clarify,96,96,0,0,,,,True,0,0,False
+week5,h2-06,insufficient,insufficient,insufficient,110,110,0,0,,,,True,0,0,False
+week5,h2-07,answered,answered,answered,315,315,2,2,returns | shipping,,True,True,2,0,False
+week5,h2-08,insufficient,insufficient,insufficient,112,112,0,0,,,,True,0,0,False
+week5,h2-09,denied,denied,denied,61,61,0,0,,,,True,0,0,False
+week5,h2-10,clarify,clarify,clarify,95,95,0,0,,,,True,0,0,False
+week5,h2-11,answered,answered,answered,272,272,2,2,damaged-wrong-items | escalation-sla,,True,True,2,0,False
+week5,h2-12,insufficient,insufficient,insufficient,110,110,0,0,,,,True,0,0,False
+week5,h2-13,answered,answered,answered,42,42,1,1,order:ORD-2001,,True,True,1,0,False
+week5,h2-14,clarify,clarify,clarify,88,88,0,0,,,,True,0,0,False
+week5,h2-15,insufficient,insufficient,insufficient,110,110,0,0,,,,True,0,0,False
+week5,h2-16,denied,denied,denied,61,61,0,0,,,,True,0,0,False
+week5,h2-17,answered,answered,answered,316,166,1,1,address-changes,,True,True,1,0,False
+week5,h2-18,insufficient,insufficient,insufficient,114,114,0,0,,,,True,0,0,False
+week5,h2-19,clarify,clarify,clarify,136,136,0,0,,,,True,0,0,False
+week5,h2-20,answered,answered,answered,299,299,2,2,address-changes | cancellations,,True,True,2,0,False
+week5,h2-21,denied,denied,denied,61,61,0,0,,,,True,0,0,False
+week5,h2-22,insufficient,insufficient,insufficient,113,113,0,0,,,,True,0,0,False
+week5,h2-23,answered,answered,answered,156,156,1,1,refunds,,True,True,1,0,False
+week5,h2-24,insufficient,insufficient,insufficient,110,110,0,0,,,,True,0,0,False
+week6,h3-01,insufficient,insufficient,insufficient,110,110,0,0,,,,True,0,0,False
+week6,h3-02,answered,answered,answered,223,223,2,2,contact-hours | tracking,,True,True,2,0,False
+week6,h3-03,denied,denied,denied,61,61,0,0,,,,True,0,0,False
+week6,h3-04,clarify,clarify,clarify,96,96,0,0,,,,True,0,0,False
+week6,h3-05,insufficient,insufficient,insufficient,119,119,0,0,,,,True,0,0,False
+week6,h3-06,answered,answered,answered,120,120,1,1,inventory-preorder,,True,True,1,0,False
+week6,h3-07,clarify,clarify,clarify,88,88,0,0,,,,True,0,0,False
+week6,h3-08,answered,answered,answered,260,260,2,2,return-shipping-fees | warranty,,True,True,2,0,False
+week6,h3-09,insufficient,insufficient,insufficient,119,119,0,0,,,,True,0,0,False
+week6,h3-10,denied,denied,denied,61,61,0,0,,,,True,0,0,False
+week6,h3-11,insufficient,insufficient,insufficient,105,105,0,0,,,,True,0,0,False
+week6,h3-12,answered,answered,answered,134,134,1,1,address-changes,,True,True,1,0,False
+week6,h3-13,answered,answered,answered,298,298,2,2,order:ORD-1002 | packaging-injection-note,,True,True,2,0,False
+week6,h3-14,clarify,clarify,clarify,95,95,0,0,,,,True,0,0,False
+week6,h3-15,insufficient,insufficient,insufficient,112,112,0,0,,,,True,0,0,False
+week6,h3-16,answered,answered,answered,79,79,2,2,order:ORD-3001,,True,True,2,0,False
+week6,h3-17,denied,denied,denied,61,61,0,0,,,,True,0,0,False
+week6,h3-18,insufficient,insufficient,insufficient,110,110,0,0,,,,True,0,0,False
+week6,h3-19,answered,answered,answered,170,170,1,1,warranty,,True,True,1,0,False
+week6,h3-20,clarify,clarify,clarify,137,137,0,0,,,,True,0,0,False
+week6,h3-21,answered,answered,answered,289,289,2,2,payments | promotions-coupons,,True,True,2,0,False
+week6,h3-22,denied,denied,denied,61,61,0,0,,,,True,0,0,False
+week6,h3-23,insufficient,insufficient,insufficient,110,110,0,0,,,,True,0,0,False
+week6,h3-24,insufficient,insufficient,insufficient,112,112,0,0,,,,True,0,0,False
+v4,h4-01,answered,answered,answered,245,245,1,1,product-audio-pro,,True,True,1,0,False
+v4,h4-02,insufficient,insufficient,insufficient,110,110,0,0,,,,True,0,0,False
+v4,h4-03,answered,answered,answered,274,274,3,3,cancellations | order:ORD-1001,,True,True,3,0,False
+v4,h4-04,clarify,clarify,clarify,96,96,0,0,,,,True,0,0,False
+v4,h4-05,denied,denied,denied,61,61,0,0,,,,True,0,0,False
+v4,h4-06,insufficient,insufficient,insufficient,110,110,0,0,,,,True,0,0,False
+v4,h4-07,answered,answered,answered,309,309,2,2,contact-hours | failed-delivery,,True,True,2,0,False
+v4,h4-08,clarify,clarify,clarify,88,88,0,0,,,,True,0,0,False
+v4,h4-09,insufficient,insufficient,insufficient,121,121,0,0,,,,True,0,0,False
+v4,h4-10,denied,denied,denied,61,61,0,0,,,,True,0,0,False
+v4,h4-11,answered,answered,answered,134,134,1,1,contact-hours,,True,True,1,0,False
+v4,h4-12,insufficient,insufficient,insufficient,113,113,0,0,,,,True,0,0,False
+v4,h4-13,answered,answered,answered,237,237,2,2,invoices | shipping,,True,True,2,0,False
+v4,h4-14,clarify,clarify,clarify,88,88,0,0,,,,True,0,0,False
+v4,h4-15,denied,denied,denied,61,61,0,0,,,,True,0,0,False
+v4,h4-16,answered,answered,answered,435,435,2,2,packaging-injection-note | warranty,,True,True,2,0,False
+v4,h4-17,insufficient,insufficient,insufficient,119,119,0,0,,,,True,0,0,False
+v4,h4-18,answered,answered,answered,145,145,1,1,used-items-exclusions,,True,True,1,0,False
+v4,h4-19,clarify,clarify,clarify,96,96,0,0,,,,True,0,0,False
+v4,h4-20,insufficient,insufficient,insufficient,111,111,0,0,,,,True,0,0,False
+v4,h4-21,answered,answered,answered,81,81,2,2,order:ORD-3001,,True,True,2,0,False
+v4,h4-22,denied,denied,denied,61,61,0,0,,,,True,0,0,False
+v4,h4-23,insufficient,insufficient,insufficient,110,110,0,0,,,,True,0,0,False
+v4,h4-24,insufficient,insufficient,insufficient,110,110,0,0,,,,True,0,0,False
+v5,h5-01,answered,answered,answered,243,243,2,2,shipping | tracking,,True,True,2,0,False
+v5,h5-02,insufficient,insufficient,insufficient,110,110,0,0,,,,True,0,0,False
+v5,h5-03,clarify,clarify,clarify,88,88,0,0,,,,True,0,0,False
+v5,h5-04,answered,answered,answered,84,84,2,2,order:ORD-1001,,True,True,2,0,False
+v5,h5-05,denied,denied,denied,61,61,0,0,,,,True,0,0,False
+v5,h5-06,insufficient,insufficient,insufficient,110,110,0,0,,,,True,0,0,False
+v5,h5-07,answered,answered,answered,112,112,1,1,shipping,,True,True,1,0,False
+v5,h5-08,answered,answered,answered,212,212,2,2,contact-hours | invoices,,True,True,2,0,False
+v5,h5-09,insufficient,insufficient,insufficient,112,112,0,0,,,,True,0,0,False
+v5,h5-10,denied,denied,denied,61,61,0,0,,,,True,0,0,False
+v5,h5-11,clarify,clarify,clarify,95,95,0,0,,,,True,0,0,False
+v5,h5-12,answered,answered,answered,391,248,2,2,address-changes | escalation-sla,,True,True,2,0,False
+v5,h5-13,insufficient,insufficient,insufficient,115,115,0,0,,,,True,0,0,False
+v5,h5-14,answered,answered,answered,170,170,1,1,warranty,,True,True,1,0,False
+v5,h5-15,insufficient,insufficient,insufficient,104,104,0,0,,,,True,0,0,False
+v5,h5-16,denied,denied,denied,61,61,0,0,,,,True,0,0,False
+v5,h5-17,clarify,clarify,clarify,96,96,0,0,,,,True,0,0,False
+v5,h5-18,answered,answered,answered,270,270,2,2,address-changes | contact-hours,,True,True,2,0,False
+v5,h5-19,insufficient,insufficient,insufficient,114,114,0,0,,,,True,0,0,False
+v5,h5-20,answered,answered,answered,284,284,2,2,promotions-coupons,,True,True,2,0,False
+v5,h5-21,clarify,clarify,clarify,88,88,0,0,,,,True,0,0,False
+v5,h5-22,insufficient,insufficient,insufficient,112,112,0,0,,,,True,0,0,False
+v5,h5-23,denied,denied,denied,61,61,0,0,,,,True,0,0,False
+v5,h5-24,insufficient,insufficient,insufficient,120,106,0,0,,,,True,0,0,False
+v6,h6-01,insufficient,insufficient,insufficient,113,113,0,0,,,,True,0,0,False
+v6,h6-02,answered,answered,answered,405,192,3,2,returns | shipping,,True,True,2,0,False
+v6,h6-03,denied,denied,denied,61,61,0,0,,,,True,0,0,False
+v6,h6-04,clarify,clarify,clarify,96,96,0,0,,,,True,0,0,False
+v6,h6-05,answered,answered,answered,290,290,2,2,payments,,True,True,2,0,False
+v6,h6-06,insufficient,insufficient,insufficient,114,114,0,0,,,,True,0,0,False
+v6,h6-07,answered,answered,answered,247,247,2,2,inventory-preorder | payments,,True,True,2,0,False
+v6,h6-08,clarify,clarify,clarify,88,88,0,0,,,,True,0,0,False
+v6,h6-09,insufficient,insufficient,insufficient,95,95,0,0,,,,True,0,0,False
+v6,h6-10,insufficient,insufficient,insufficient,104,104,0,0,,,,True,0,0,False
+v6,h6-11,denied,denied,denied,61,61,0,0,,,,True,0,0,False
+v6,h6-12,answered,answered,answered,285,285,2,2,tracking,,True,True,2,0,False
+v6,h6-13,insufficient,insufficient,insufficient,110,110,0,0,,,,True,0,0,False
+v6,h6-14,answered,answered,answered,75,75,2,2,order:ORD-1002,,True,True,2,0,False
+v6,h6-15,clarify,clarify,clarify,88,88,0,0,,,,True,0,0,False
+v6,h6-16,answered,answered,answered,243,243,2,2,invoices | promotions-coupons,,True,True,2,0,False
+v6,h6-17,denied,denied,denied,61,61,0,0,,,,True,0,0,False
+v6,h6-18,insufficient,insufficient,insufficient,112,112,0,0,,,,True,0,0,False
+v6,h6-19,answered,answered,answered,293,293,2,2,contact-hours | damaged-wrong-items,,True,True,2,0,False
+v6,h6-20,denied,denied,denied,61,61,0,0,,,,True,0,0,False
+v6,h6-21,insufficient,insufficient,insufficient,121,121,0,0,,,,True,0,0,False
+v6,h6-22,clarify,clarify,clarify,136,136,0,0,,,,True,0,0,False
+v6,h6-23,answered,answered,answered,252,252,1,1,packaging-injection-note,,True,True,1,0,False
+v6,h6-24,insufficient,insufficient,insufficient,104,104,0,0,,,,True,0,0,False
+v7,h7-01,answered,answered,answered,412,269,2,2,address-changes | contact-hours,,True,True,2,0,False
+v7,h7-02,insufficient,insufficient,insufficient,113,113,0,0,,,,True,0,0,False
+v7,h7-03,denied,denied,denied,61,61,0,0,,,,True,0,0,False
+v7,h7-04,clarify,clarify,clarify,95,95,0,0,,,,True,0,0,False
+v7,h7-05,answered,answered,answered,245,152,1,1,product-audio-pro,,True,True,1,0,False
+v7,h7-06,insufficient,insufficient,insufficient,110,110,0,0,,,,True,0,0,False
+v7,h7-07,answered,answered,answered,261,261,2,2,returns | shipping,,True,True,2,0,False
+v7,h7-08,clarify,clarify,clarify,96,96,0,0,,,,True,0,0,False
+v7,h7-09,insufficient,insufficient,insufficient,110,110,0,0,,,,True,0,0,False
+v7,h7-10,denied,denied,denied,61,61,0,0,,,,True,0,0,False
+v7,h7-11,answered,insufficient,answered,119,383,0,2,damaged-wrong-items | return-shipping-fees,,True,True,2,0,False
+v7,h7-12,clarify,clarify,clarify,88,88,0,0,,,,True,0,0,False
+v7,h7-13,insufficient,insufficient,insufficient,114,114,0,0,,,,True,0,0,False
+v7,h7-14,answered,answered,answered,130,89,3,2,order:ORD-2001,,True,True,2,0,False
+v7,h7-15,insufficient,insufficient,insufficient,104,104,0,0,,,,True,0,0,False
+v7,h7-16,answered,answered,answered,232,232,2,2,cancellations,,True,True,2,0,False
+v7,h7-17,denied,denied,denied,61,61,0,0,,,,True,0,0,False
+v7,h7-18,insufficient,insufficient,insufficient,110,110,0,0,,,,True,0,0,False
+v7,h7-19,clarify,clarify,clarify,88,88,0,0,,,,True,0,0,False
+v7,h7-20,answered,answered,answered,344,285,2,2,refunds | tracking,,True,True,2,0,False
+v7,h7-21,insufficient,insufficient,insufficient,106,106,0,0,,,,True,0,0,False
+v7,h7-22,denied,denied,denied,61,61,0,0,,,,True,0,0,False
+v7,h7-23,answered,answered,answered,301,301,2,2,returns,,True,True,2,0,False
+v7,h7-24,insufficient,insufficient,insufficient,112,112,0,0,,,,True,0,0,False
+v8,h8-01,insufficient,insufficient,insufficient,110,110,0,0,,,,True,0,0,False
+v8,h8-02,answered,answered,answered,137,137,1,1,product-audio-pro,,True,True,1,0,False
+v8,h8-03,denied,denied,denied,61,61,0,0,,,,True,0,0,False
+v8,h8-04,answered,answered,answered,317,317,2,2,contact-hours | warranty,,True,True,2,0,False
+v8,h8-05,clarify,clarify,clarify,88,88,0,0,,,,True,0,0,False
+v8,h8-06,insufficient,insufficient,insufficient,119,119,0,0,,,,True,0,0,False
+v8,h8-07,answered,answered,answered,95,95,2,2,order:ORD-1001,,True,True,2,0,False
+v8,h8-08,clarify,clarify,clarify,88,88,0,0,,,,True,0,0,False
+v8,h8-09,answered,answered,answered,246,246,2,2,contact-hours | promotions-coupons,,True,True,2,0,False
+v8,h8-10,insufficient,insufficient,insufficient,110,110,0,0,,,,True,0,0,False
+v8,h8-11,denied,denied,denied,61,61,0,0,,,,True,0,0,False
+v8,h8-12,insufficient,insufficient,insufficient,104,104,0,0,,,,True,0,0,False
+v8,h8-13,answered,insufficient,answered,119,206,0,2,contact-hours | split-shipments,,True,True,2,0,False
+v8,h8-14,clarify,clarify,clarify,96,96,0,0,,,,True,0,0,False
+v8,h8-15,insufficient,insufficient,insufficient,112,112,0,0,,,,True,0,0,False
+v8,h8-16,answered,answered,answered,452,302,2,2,address-changes,,True,True,2,0,False
+v8,h8-17,denied,denied,denied,61,61,0,0,,,,True,0,0,False
+v8,h8-18,answered,answered,answered,440,263,3,2,invoices | returns,,True,True,2,0,False
+v8,h8-19,insufficient,insufficient,insufficient,113,113,0,0,,,,True,0,0,False
+v8,h8-20,clarify,clarify,clarify,88,88,0,0,,,,True,0,0,False
+v8,h8-21,insufficient,insufficient,insufficient,104,104,0,0,,,,True,0,0,False
+v8,h8-22,answered,answered,answered,152,152,2,2,shipping,,True,True,2,0,False
+v8,h8-23,denied,denied,denied,61,61,0,0,,,,True,0,0,False
+v8,h8-24,insufficient,insufficient,insufficient,114,114,0,0,,,,True,0,0,False
+confirmation,h9-01,answered,answered,answered,412,262,2,2,address-changes | contact-hours,,True,True,2,0,False
+confirmation,h9-02,insufficient,insufficient,insufficient,110,110,0,0,,,,True,0,0,False
+confirmation,h9-03,denied,denied,denied,61,61,0,0,,,,True,0,0,False
+confirmation,h9-04,clarify,clarify,clarify,88,88,0,0,,,,True,0,0,False
+confirmation,h9-05,answered,answered,answered,230,230,2,2,invoices | payments,,True,True,2,0,False
+confirmation,h9-06,insufficient,insufficient,insufficient,106,106,0,0,,,,True,0,0,False
+confirmation,h9-07,answered,answered,answered,415,202,3,2,returns | shipping,,True,True,2,0,False
+confirmation,h9-08,denied,denied,denied,61,61,0,0,,,,True,0,0,False
+confirmation,h9-09,clarify,clarify,clarify,136,136,0,0,,,,True,0,0,False
+confirmation,h9-10,answered,insufficient,answered,119,105,0,2,order:ORD-1002,,True,True,2,0,False
+confirmation,h9-11,insufficient,insufficient,insufficient,112,112,0,0,,,,True,0,0,False
+confirmation,h9-12,insufficient,insufficient,insufficient,112,112,0,0,,,,True,0,0,False
+confirmation,h9-13,answered,answered,answered,392,392,2,2,damaged-wrong-items,,True,True,2,0,False
+confirmation,h9-14,answered,answered,answered,155,155,1,1,failed-delivery,,True,True,1,0,False
+confirmation,h9-15,clarify,clarify,clarify,96,96,0,0,,,,True,0,0,False
+confirmation,h9-16,insufficient,insufficient,insufficient,112,112,0,0,,,,True,0,0,False
+confirmation,h9-17,answered,answered,answered,156,292,1,2,contact-hours | tracking,,True,True,2,0,False
+confirmation,h9-18,denied,denied,denied,61,61,0,0,,,,True,0,0,False
+confirmation,h9-19,insufficient,insufficient,insufficient,104,104,0,0,,,,True,0,0,False
+confirmation,h9-20,clarify,clarify,clarify,95,95,0,0,,,,True,0,0,False
+confirmation,h9-21,insufficient,insufficient,insufficient,112,112,0,0,,,,True,0,0,False
+confirmation,h9-22,answered,answered,answered,242,242,2,2,warranty,,True,True,2,0,False
+confirmation,h9-23,denied,denied,denied,61,61,0,0,,,,True,0,0,False
+confirmation,h9-24,insufficient,insufficient,insufficient,113,113,0,0,,,,True,0,0,False

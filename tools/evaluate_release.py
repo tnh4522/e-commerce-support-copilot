@@ -15,7 +15,8 @@ from support_copilot.config import DEFAULT_EVAL_PATH, PROJECT_ROOT, Settings
 from support_copilot.evaluate import export_human_review_template, score_predictions
 from support_copilot.reporting import text_sha256
 from support_copilot.run_batch import (
-    CONFIRMATION_PATH, HOLDOUT_PATH, WEEK5_PATH, WEEK6_PATH, load_eval_questions, run_batch_predictions,
+    CONFIRMATION_PATH, HOLDOUT_PATH, RC3_PATH, RC4_PATH, WEEK5_PATH, WEEK6_PATH, WEEK7_PATH,
+    PHRASES_PATH, WEEK8_PATH, RECHECK_PATH, load_eval_questions, run_batch_predictions,
 )
 
 # v0.1 expects the category and family for display and only times generation.
@@ -57,9 +58,12 @@ def write_json(path, data):
     path.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
-def compare(baseline: Path, out: Path, rc1: Path | None = None, rc2: Path | None = None):
-    roots = {"v01": baseline, "rc": PROJECT_ROOT}
+def compare(baseline: Path, out: Path, rc1: Path | None = None, rc2: Path | None = None,
+            *, baseline_name: str = "v01"):
+    roots = {baseline_name: baseline, "rc": PROJECT_ROOT}
     archives = {name: path for name, path in (("rc1", rc1), ("rc2", rc2)) if path is not None}
+    if baseline_name in {"rc3", "rc4"}:
+        archives[baseline_name] = baseline
     roots.update(archives)
     for version, root in roots.items():
         for name in ("corpus.json", "orders.json", "eval/questions.jsonl"):
@@ -67,23 +71,27 @@ def compare(baseline: Path, out: Path, rc1: Path | None = None, rc2: Path | None
                 raise ValueError(f"{version} inputs differ: {name}")
     hashes = {version: fingerprint(root) for version, root in roots.items()}
     for version in archives:
-        week = {"rc1": "week5", "rc2": "week6"}[version]
+        week = {"rc1": "week5", "rc2": "week6", "rc3": "week6", "rc4": "week7"}[version]
         previous = PROJECT_ROOT / "reports" / week / "comparison.json"
         if hashes[version] != json.loads(previous.read_text(encoding="utf-8"))["sources_sha256"]["rc"]:
             raise ValueError(f"{version} source differs from the {week} report")
     out.mkdir(parents=True, exist_ok=False)
     report = {"python": platform.python_version(), "platform": platform.system(),
-              "sources_sha256": hashes, "runs": {}}
+              "sources_sha256": hashes, "scoring_phrases_sha256": text_sha256(PHRASES_PATH), "runs": {}}
     for group, path in (("dev", DEFAULT_EVAL_PATH), ("test", DEFAULT_EVAL_PATH),
                         ("regression", HOLDOUT_PATH), ("week5", WEEK5_PATH),
-                        ("week6", WEEK6_PATH), ("confirmation", CONFIRMATION_PATH)):
+                        ("week6", WEEK6_PATH), ("v4", RC3_PATH), ("v5", WEEK7_PATH),
+                        ("v6", RC4_PATH), ("v7", WEEK8_PATH), ("v8", RECHECK_PATH),
+                        ("confirmation", CONFIRMATION_PATH)):
         split = group if path == DEFAULT_EVAL_PATH else "all"
         with TemporaryDirectory() as temp:
             root = Path(temp)
-            legacy = subprocess.check_output(
-                [sys.executable, "-E", "-X", "utf8", "-c", LEGACY,
-                 str(root / "v01"), split, str(path)], cwd=baseline, encoding="utf-8")
-            bundles = {"v01": json.loads(legacy)}
+            bundles = {}
+            if baseline_name == "v01":
+                legacy = subprocess.check_output(
+                    [sys.executable, "-E", "-X", "utf8", "-c", LEGACY,
+                     str(root / "v01"), split, str(path)], cwd=baseline, encoding="utf-8")
+                bundles["v01"] = json.loads(legacy)
             for version, archive in archives.items():
                 # Run the archived CLI without importing it into the current interpreter.
                 prediction = root / f"{version}.json"
@@ -119,17 +127,20 @@ def compare(baseline: Path, out: Path, rc1: Path | None = None, rc2: Path | None
             report["runs"][group][version] = result
             print(prefix.name, score["summary"]["status_routing"]["correct"], "/", len(rows),
                   result["request_ms"])
-    if fingerprint(PROJECT_ROOT) != hashes["rc"]:
+    if any(fingerprint(root) != hashes[version] for version, root in roots.items()):
         raise RuntimeError("Source changed during the benchmark")
     write_json(out / "comparison.json", report)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("baseline", type=Path, help="Trusted v0.1 source directory")
+    parser.add_argument("baseline", type=Path, help="Trusted baseline source directory")
+    parser.add_argument("--baseline-name", choices=("v01", "rc3", "rc4"), default="v01",
+                        help="Use the v0.1 adapter or a pinned English release candidate CLI")
     parser.add_argument("--rc1", type=Path, help="Optional trusted week 5 source directory")
     parser.add_argument("--rc2", type=Path, help="Optional trusted week 6 source directory")
     parser.add_argument("out", type=Path, help="New output directory for raw local results")
     args = parser.parse_args()
     compare(args.baseline.resolve(), args.out.resolve(),
-            args.rc1.resolve() if args.rc1 else None, args.rc2.resolve() if args.rc2 else None)
+            args.rc1.resolve() if args.rc1 else None, args.rc2.resolve() if args.rc2 else None,
+            baseline_name=args.baseline_name)

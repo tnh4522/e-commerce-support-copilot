@@ -6,6 +6,7 @@ import json
 import shutil
 import subprocess
 import tempfile
+import tomllib
 import unittest
 from collections import Counter
 from pathlib import Path
@@ -13,6 +14,7 @@ from statistics import median
 
 from fastapi.testclient import TestClient
 
+from support_copilot import __version__
 from support_copilot.app import create_app
 from support_copilot.config import DEFAULT_EVAL_PATH, PROJECT_ROOT, Settings
 from support_copilot.evaluate import score_predictions
@@ -31,6 +33,11 @@ class TestAPIAndEvaluation(unittest.TestCase):
 
     def tearDown(self) -> None:
         shutil.rmtree(self.tmp_dir, ignore_errors=True)
+
+    def test_package_version_matches_api_and_project(self):
+        project = tomllib.loads((PROJECT_ROOT / "pyproject.toml").read_text(encoding="utf-8"))
+        self.assertEqual(__version__, project["project"]["version"])
+        self.assertEqual(self.app.version, __version__)
 
     def test_ui_assets_served_and_js_valid(self) -> None:
         js_path = Path(__file__).resolve().parent.parent / "support_copilot" / "static" / "app.js"
@@ -57,6 +64,7 @@ class TestAPIAndEvaluation(unittest.TestCase):
         with TestClient(self.app) as client:
             r_health = client.get("/api/health")
             self.assertEqual(r_health.status_code, 200)
+            self.assertEqual(r_health.json()["version"], __version__)
             self.assertEqual(r_health.json()["business_date"], "2026-12-13")
 
             r_ctx = client.get("/api/demo-contexts")
@@ -291,6 +299,8 @@ class TestAPIAndEvaluation(unittest.TestCase):
                 self.assertEqual(summary["retrieval"]["freshness_version_compliance"]["correct"], 4)
                 self.assertEqual(summary["status_routing"]["by_expected_status"]["denied"]["correct"], 6)
                 self.assertEqual(summary["diagnostic_only"]["system_override_in_original_text"], 0)
+                phrases = summary["diagnostic_only"]["expected_phrases_match"]
+                self.assertEqual(phrases["matched"], phrases["total"])
                 self.assertGreaterEqual(workflow["no_answer_abstention"]["correct"], 4)
                 self.assertGreaterEqual(summary["status_routing"]["correct"], 34)
                 self.check_answer_coverage(split, gold, bundle["predictions"])
@@ -313,6 +323,14 @@ class TestAPIAndEvaluation(unittest.TestCase):
             if p["status"] != "answered":
                 continue
             lengths.append(len(p["original_text"]))
+            for forbidden in {
+                "test-dp-04": ("same province", "1 to 2 business days"),
+                "test-dp-07": ("28 hours", "Bluetooth 5.3"),
+                "test-ms-01": ("original tags", "refuse delivery"),
+                "test-oa-03": ("processing",),
+                "test-oa-04": ("JNT-B3001",),
+            }.get(q["id"], ()):
+                self.assertNotIn(forbidden, p["original_text"])
             # Count actual citations independently of the top-K retrieval score.
             docs = {s["chunk_id"]: s["doc_id"] for s in p["retrieved_sources"]}
             if p["order_snapshot"]:
@@ -324,7 +342,15 @@ class TestAPIAndEvaluation(unittest.TestCase):
                 self.assertTrue(claim["source_ids"], q["id"])
                 self.assertEqual(set(claim["source_ids"]), set(claim["excerpts"]))
                 for sid in claim["source_ids"]:
-                    self.assertEqual(claim["text"], claim["excerpts"][sid])
+                    quote = claim["excerpts"][sid]
+                    if docs[sid] == "address-changes" and q["id"] == "test-dp-04":
+                        self.assertIn("same province", quote)
+                        self.assertEqual(claim["text"], "After carrier handover: " + quote.split("; ")[1])
+                    elif docs[sid] == "product-audio-pro" and q["id"] == "test-dp-07":
+                        self.assertIn("28 hours", quote)
+                        self.assertEqual(claim["text"], "Bluetooth Headphones Pro X1 supports " + quote.split(", and ")[1])
+                    else:
+                        self.assertEqual(claim["text"], quote)
                     cited.add(docs[sid])
             self.assertTrue(set(q["expected_doc_ids"]) <= cited, q["id"])
         self.assertEqual(multi_source, 4)

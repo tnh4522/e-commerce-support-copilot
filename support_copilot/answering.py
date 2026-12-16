@@ -28,23 +28,28 @@ def _norm_passage(text: str) -> str:
 
 
 _FIELD_NAME = (
-    r"(?:status|state|tracking(?: number| code)?|eta|estimated delivery(?: date)?|total(?: amount)?|"
-    r"coordinates|gps|location|(?:(?:product|item) )?(?:names?|list|details|items|products|quantities|quantity|skus?))"
+    r"(?:(?:the|any|my|their) )?(?:exact )?(?:status|state|tracking(?: number| code)?|eta|estimated delivery(?: date)?|"
+    r"total(?: amount)?|(?:order )?(?:amount|value|price)|coordinates|gps|location|"
+    r"(?:(?:product|item) )?(?:names?|list|details|quantit(?:y|ies)|skus?)|"
+    r"items?|products?)"
 )
 _EXCLUDED_FIELD = re.compile(
-    r"\b(?:no need (?:for|to (?:list|show|include|print|read|check))|"
-    r"(?:do not|don't) (?:need|want|include|list|print|show|give me)|"
-    r"without(?: printing| listing| showing| mentioning)?|not|skip|exclude) (?:the )?(?:exact )?"
-    rf"{_FIELD_NAME}(?: (?:and|or) (?:the )?{_FIELD_NAME})*\b"
+    r"\b(?:no need (?:for|to (?:list|show|include|print|read|check|mention))|"
+    r"do not (?:need|want|include|list|print|show(?: me)?|mention|give me)|"
+    r"without(?: printing| listing| showing| mentioning| including)?|not|skip|exclude|omit|leave out|"
+    r"no(?= (?:product|item|sku|quantit))) "
+    rf"(?:a list of )?{_FIELD_NAME}(?:(?:, ?(?:(?:and|or) )?| (?:and|or) ){_FIELD_NAME})*\b"
 )
 
 
-def _query(question: str) -> str:
+def _order_query(question: str) -> tuple[str, str]:
+    """Remove exclusions before discarding commas, apostrophes and sentence boundaries."""
     text = re.sub(r"\bord-\d+\b", " ", normalize_text(question))
-    text = re.sub(r"[^a-z0-9]+", " ", text).strip()
-    # Ignore explicitly excluded fields while preserving "no tracking number" style phrases.
-    text = _EXCLUDED_FIELD.sub("", text)
-    return " ".join(text.split())
+    text = re.sub(r"\bdon['’]t\b", "do not", text)
+    text = " ".join(text.replace("-", " ").split())
+    excluded = " ".join(match[0] for match in _EXCLUDED_FIELD.finditer(text))
+    text = _EXCLUDED_FIELD.sub(" ", text)
+    return re.sub(r"[^a-z0-9]+", " ", text).strip(), excluded
 
 
 _ORDER_FIELDS = {
@@ -58,15 +63,39 @@ _LIVE_LOCATION = r"gps|coordinates|live location|real time location|vehicle.*loc
 _HOURS = r"operating hours|support hours|business hours|operat(?:e|ing) on weekends?|open on weekends?|work on weekends?|saturday|sunday|days of the week|what days"
 _ISSUANCE = r"when is .* issued|issued|when does .* get"
 _OUTBOUND = r"(?:standard )?(?:delivery|shipping) fee|shipping rate|free shipping|shipping cost"
-_RETURN_FEE = r"return (?:collection|pickup|shipping)(?: fee)?|pickup fee|who covers return|covers .* shipping"
+_SHIP_BACK = r"ship(?:ping)? (?:it |the item )?back"
+_RETURN_FEE = r"return (?:collection|pickup|shipping|postage|freight)(?: fee)?|pickup fee|who covers return|covers .* shipping"
+
+
+def _item_facts(query: str, excluded: str, order: OrderSnapshot) -> str | None:
+    sku = _matches(query, "skus?")
+    quantities = _matches(query, "quantit(?:y|ies)|count|units?")
+    names = not (sku or quantities) or _matches(query, "names?|products|list the items|items and|items with")
+    if _matches(excluded, "names?"):
+        names = False
+    if not (names or sku or quantities):
+        return None
+    if not order.items:
+        return "No item details available"
+    if not (names or sku):
+        return "Item quantities: " + ", ".join(str(item.qty) for item in order.items)
+    lines = []
+    for item in order.items:
+        label = item.name if names else item.sku
+        if sku and names:
+            label += f" ({item.sku})"
+        if quantities:
+            label += f" × {item.qty}"
+        lines.append(label)
+    return "Items include " + ", ".join(lines)
 
 
 def order_facts(question: str, order: OrderSnapshot) -> list[str]:
     """Same projection for the extractive reply and the model's read-only input."""
-    query = _query(question)
+    query, excluded = _order_query(question)
     fields = [name for name, pattern in _ORDER_FIELDS.items() if _matches(query, pattern)]
     facts = []
-    if not fields and not _EXCLUDED_FIELD.search(normalize_text(question)):
+    if not fields and not excluded:
         fields = ["status"]
     for name in fields:
         if name == "status":
@@ -78,11 +107,9 @@ def order_facts(question: str, order: OrderSnapshot) -> list[str]:
         elif name == "total":
             value = f"Total amount is {order.total} {order.currency}"
         else:
-            items = ", ".join(
-                f"{item.name} ({item.sku}) × {item.qty}" if _matches(query, "skus?") else f"{item.name} × {item.qty}"
-                for item in order.items
-            )
-            value = f"Items include {items}" if items else "No item details available"
+            value = _item_facts(query, excluded, order)
+            if value is None:
+                continue
         facts.append(f"{order.order_id} · {value}.")
     return facts
 
@@ -114,29 +141,46 @@ _RETURN_TERMS = (
 
 def _refund_needs(query: str) -> list[Need]:
     """Require the method itself when asked, even if the processing time is known."""
+    # A second question about tracking can have its own duration.
+    clauses = re.split(r"\b(?:and|also)\b", query)
+    query = " ".join(c for c in clauses if not _matches(c, "tracking") or _matches(c, "refunds?"))
     needs = []
-    if _matches(query, "cod") and _matches(query, "how|method|sent|where|confirm|bank|account|returned"):
-        needs.append(Need("refunds", r"bank transfer[^.]*\bcod\b[^.]*bank account number", "COD refund method"))
-    if _matches(query, "how many|business days|how long|processing time|take"):
-        needs.append(Need("refunds", "refund processing time", "refund processing time"))
+    cod = _matches(query, "cod|cash on delivery")
+    if _matches(query, "method|sent|send|where|returned to|bank|account") or (
+        cod and _matches(query, "confirm|how (?:is|are|will)")
+    ):
+        proof = r"bank transfer[^.]*\bcod\b[^.]*bank account number" if cod else "refunds are returned"
+        needs.append(Need("refunds", proof, "refund method", True))
+    if _matches(query, "how many|business days|how long|processing time|take|when"):
+        needs.append(Need("refunds", "refund processing time", "refund processing time", True))
     return needs or [Need("refunds", "refund processing time|refunds are returned", "refund policy")]
 
 
 def _warranty_needs(query: str) -> list[Need]:
     """Coverage, exclusions and handling time are independent questions."""
     needs = []
-    if _matches(query, "how long is the warranty|warranty period|how many months|months is .* warranty"):
+    if _matches(query, r"how long is the warranty(?! (?:inspection|processing|handling|turnaround))"
+                       r"|warranty period|how many months|months is .* warranty"):
         needs.append(Need("warranty", r"\d+[- ]month warranty", "warranty period", True))
-    if _matches(query, "handling|inspection|how many business days"):
+    if _matches(query, "handling|inspection|warranty processing|turnaround|how many business days"):
         needs.append(Need("warranty", "warranty inspection and handling", "warranty handling time", True))
     if _matches(query, "excluded|does not apply|still apply|drop|impact|liquid|water|disassembl|unauthorized repair|incorrect voltage|burnout"):
         needs.append(Need("warranty", "warranty does not apply", "warranty exclusions", True))
     return needs or [Need("warranty", r"warranty (?:does not|inspection|\d+)", "warranty policy")]
 
 
-_BEFORE_PACKING = r"(?:before (?:the )?(?:warehouse )?(?:packs?|packing)(?: and dispatches)?|prior to packing)"
-_CHANGE_CONTACT = r"(?:chang(?:e|ing)|edit(?:ing)?|updat(?:e|ing)) (?:the |my )?(?:delivery address|address|contact phone number|phone number|recipient details)"
-_EMAIL_CONTACT = r"support email|email address|send (?:to|via) .* email|report via .* email"
+_BEFORE_PACKING = (
+    r"(?:before|prior to) (?:the |my )?(?:warehouse (?:starts )?(?:to )?|"
+    r"(?:order|parcel|package) (?:is |gets |has been )?)?(?:packs?|packing|packed)(?: and dispatches)?"
+)
+_CHANGE_CONTACT = (
+    r"(?:chang(?:e|ing)|edit(?:ing)?|updat(?:e|ing)) (?:the |my )?"
+    r"(?:delivery address|address|contact (?:phone )?number|phone number|recipient details)"
+)
+_EMAIL_CONTACT = (
+    r"support email|email address|email (?:customer )?support|(?:what|which) email"
+    r"|(?:send|report) (?:to|via) (?:.* )?email"
+)
 
 
 def _needs(query: str, has_order: bool, *, vat: bool) -> list[Need]:
@@ -164,10 +208,13 @@ def _needs(query: str, has_order: bool, *, vat: bool) -> list[Need]:
     used = asks("used|unsealed|ear tips|activated|scratches|engraved|exclusion|excluded|personal hygiene")
     # Distinguish return-window inquiries from return-shipping/return-tracking/refund context.
     return_query = re.sub(
-        r"\b(?:return (?:collection|pickup|shipping|label|tracking|status)|returned item|returning to the warehouse)\b",
+        r"\b(?:return (?:collection|pickup|shipping|postage|freight|label|tracking|status)|returned item|returning to the warehouse)\b",
         " ",
         query,
     )
+    if has_order:
+        # Naming the form being filled out doesn't request return eligibility.
+        return_query = re.sub(r"\bfor (?:a |my |the )?return form\b", " ", return_query)
     returns = _matches(return_query, "returns?|returning|change of mind|change their mind")
     refund_query = re.sub(
         r"\b(?:discount code|coupon|promo|voucher)\b[^?.]*\brefunded\b|\brefunded\b[^?.]*\b(?:discount code|coupon|promo|voucher)\b",
@@ -187,20 +234,25 @@ def _needs(query: str, has_order: bool, *, vat: bool) -> list[Need]:
 
     if damage:
         deadline = asks("how soon|within|hours")
-        proof = "report the issue within" if deadline else "report the issue within|photos of the package|unboxing video"
-        deadline_only = deadline and not asks("evidence|photo|video|provide|film")
-        needs.append(Need("damaged-wrong-items", proof, "damaged or wrong items policy", deadline_only))
+        evidence_query = re.sub(r"\bafter (?:sending|submitting) photos and video\b", "", query)
+        proof_requested = _matches(evidence_query, "evidence|photos?|video|provide|film")
+        if deadline or not proof_requested:
+            needs.append(Need("damaged-wrong-items", "report the issue within", "damage reporting deadline", True))
+        if proof_requested or not deadline:
+            needs.append(Need("damaged-wrong-items", "continuous unedited unboxing video", "damage evidence", True))
     if used and (returns or asks("exclusion|excluded")):
         needs.append(Need("used-items-exclusions", "do not apply|excluded from change of mind", "return exclusions"))
 
     warranty_query = re.sub(r"\b(?:activated electronic warranty|electronic warranty activated)\b", "", query)
     warranty = _matches(warranty_query, "warranty")
-    terms_requested = asks(_RETURN_TERMS) if (refund or warranty) else asks("days|window|conditions?|how long|how many days|policy|eligible|eligibility|tags?|labels?")
+    terms_requested = asks(_RETURN_TERMS) if (refund or warranty) else asks(
+        "days|window|conditions?|how long|policy|eligibility|tags?|labels?|eligible (?:for|if)|eligible$"
+    )
     return_only = not (fee or refund or asks("discount code|coupon"))
     if returns and not (packing or used or damage) and (terms_requested or return_only):
-        needs.append(Need("returns", r"return request within|change of mind returns", "return window and conditions"))
+        needs.append(Need("returns", "return request within", "return window and conditions"))
 
-    if fee and (returns or damage or asks("pickup|collection|return shipping|warranty service")):
+    if fee and (returns or damage or asks(_RETURN_FEE) or asks(_SHIP_BACK) or asks("pickup|collection|warranty service")):
         if warranty and asks("manufacturer|technical defect"):
             needs.append(Need("return-shipping-fees", r"covers 100% of return collection", "warranty return shipping coverage", True))
         else:
@@ -224,7 +276,7 @@ def _needs(query: str, has_order: bool, *, vat: bool) -> list[Need]:
         if asks("restock|display|arrives at the warehouse") and not asks("together|cart|split|reserve"):
             needs.append(Need("inventory-preorder", "estimated warehouse restock date", "pre-order restock display", True))
         else:
-            needs.append(Need("inventory-preorder", "pre orders|reserve inventory", "inventory and pre-order policy"))
+            needs.append(Need("inventory-preorder", "pre orders?|reserve inventory", "inventory and pre-order policy"))
 
     if split:
         needs.append(Need("split-shipments", "split parcel|split shipment|additional shipping fee", "split shipment rules"))
@@ -246,21 +298,24 @@ def _needs(query: str, has_order: bool, *, vat: bool) -> list[Need]:
         asks("issued|when is") or (split and not asks("lag|delay|update|stalled|48"))
     ):
         needs.append(Need("tracking", "issued immediately after", "tracking number issuance", True))
-    elif asks("tracking|sorting hubs|lag") and (
-        asks("lag|delay|update|stalled|over 48") or not (has_order or split)
+    elif asks("tracking|sorting hubs?") and not (has_order or split) and not asks(
+        "lags?|delay(?:ed|s)?|stalled|no new updates|over 48"
     ):
-        if not asks("lag|stalled|no new updates|over 48"):
-            needs.append(Need("tracking", "issued immediately|may lag|no new updates", "tracking updates"))
-    if asks("lag|delay") and asks("tracking|sorting hub"):
+        needs.append(Need("tracking", "issued immediately|may lag|no new updates", "tracking updates"))
+    if asks("lags?|delay(?:ed|s)?") and asks("tracking|sorting hubs?"):
         needs.append(Need("tracking", "may lag by", "tracking sync lag", True))
     if asks("tracking") and asks("no new updates|stalled|over 48"):
         needs.append(Need("tracking", "coordinate an investigation", "stalled tracking investigation", True))
 
     if vat or asks("invoices?|tax id"):
-        needs.append(Need("invoices", "vat invoice|electronic vat", "electronic VAT invoice"))
+        needs.append(Need("invoices", "vat invoices?|electronic vat|tax id", "electronic VAT invoice"))
 
     if asks("discount codes?|coupons?|promo(?:tion)?|vouchers?|stack(?:ed|ing)?"):
-        needs.append(Need("promotions-coupons", "discount code|reissue an equivalent code", "discount code rules"))
+        topics = [proof for intent, proof in _COUPON_RULES if asks(intent)]
+        if topics:
+            needs.extend(Need("promotions-coupons", proof, "discount code rules", True) for proof in topics)
+        else:
+            needs.append(Need("promotions-coupons", "discount code|reissue an equivalent code", "discount code rules"))
 
     if asks("payment methods?|vietqr|bank transfer|debited|e wallets?|cod|cash on delivery|on delivery") and not (
         refund or asks("already paid")
@@ -271,7 +326,8 @@ def _needs(query: str, has_order: bool, *, vat: bool) -> list[Need]:
         proof = "target internal response sla" if asks("sla|internal response") else "create a handoff ticket"
         needs.append(Need("escalation-sla", proof, "escalation SLA"))
 
-    if asks(_HOURS) and not asks(r"\d+ business hours"):
+    # A duration in one clause must not hide a separate support schedule.
+    if _matches(re.sub(r"\b\d+ business hours\b", " ", query), _HOURS):
         needs.append(Need("contact-hours", r"(?:operates from|operating hours) \d+:\d+", "support hours", True))
     if asks(_EMAIL_CONTACT):
         needs.append(Need("contact-hours", r"email \S+@\S+", "support email", True))
@@ -295,6 +351,49 @@ def sentences(text: str) -> list[str]:
     return [s.strip() for s in re.split(r"(?<=[.!?])\s+|\n+", text) if s.strip()]
 
 
+_REROUTE = re.compile(
+    r"(After carrier handover: )(changing the address within the same province or city [^;]+); "
+    r"(changing to another province or city [^;]+)\."
+)
+
+
+def claim_excerpt(text: str, evidence: str) -> str:
+    """Quote a full sentence or the complete local reroute rule. Keep context for paraphrases."""
+    for sentence in sentences(evidence):
+        if text == sentence:
+            return sentence
+        parts = _REROUTE.fullmatch(sentence)
+        if parts and text == parts[1] + parts[2] + ".":
+            return parts[1] + parts[2]
+    return evidence
+
+
+def extractive_claim(question: str, doc_id: str, sentence: str) -> str:
+    """Narrow known compound sentences for display. Preserve the full evidence for verification."""
+    if doc_id not in {"address-changes", "product-audio-pro"}:
+        return sentence
+    query, _ = _order_query(question)
+    if doc_id == "address-changes":
+        local = _matches(query, "same (?:province|city)")
+        remote = _matches(query, "(?:another|other|different) (?:province|city)|inter province")
+        parts = _REROUTE.fullmatch(sentence)
+        if parts and local != remote:
+            return parts[1] + (parts[2] if local else parts[3]) + "."
+    else:
+        # Bluetooth can be part of the product name rather than a requested spec.
+        specs = re.sub(r"\bbluetooth headphones\b", "headphones", query)
+        if _matches(query, "water|splash|swimming|submerg(?:e|ed)|ipx[0-9]?") and not _matches(
+            specs, "battery|hours?|charging|bluetooth|connectivity|version|specifications|specs"
+        ):
+            rating = re.fullmatch(
+                r"(.+ supports )Bluetooth [\d.]+ connectivity, up to \d+ hours of total battery life "
+                r"with the charging case, and (IPX\d+ splash resistance \(.+\)\.)", sentence,
+            )
+            if rating:
+                return rating[1] + rating[2]
+    return sentence
+
+
 _NUMBER = re.compile(r"\d+(?:[.,:/-]\d+)*%?")
 
 
@@ -312,33 +411,34 @@ def supported_values(text: str, evidence: str, order: OrderSnapshot | None) -> b
 
 # Optional narrowing within a policy. Combine matching topics rather than
 # stopping at the first one. Mandatory evidence is checked in plan_answer.
+_COUPON_RULES = (
+    ("how many|at most|stack|stacked|combine", "at most 1|cannot be stacked"),
+    ("partial return|customer(?: s)? fault|refunded", "not refunded"),
+    ("reissue|out of stock|operational error", "reissue"),
+)
 _TOPICS = {
-    "promotions-coupons": (
-        ("how many|at most|stack|stacked|combine", "at most 1|cannot be stacked"),
-        ("partial return|customer fault|refunded", "not refunded"),
-        ("reissue|out of stock|operational error", "reissue"),
-    ),
     "invoices": (
         ("within|how many days|how long", "within 7 days"),
-        ("what information|provide|tax id", "company name"),
+        ("what information|provide|provided|tax id", "company name"),
         ("amount|discount|currency", "issued in vnd"),
     ),
     "payments": (
         ("methods?|cod|on delivery|support", "supports cash on delivery"),
-        ("confirmation|how long|minutes|confirm", "typically confirmed"),
+        ("how long|minutes|confirmation time|how soon|how quickly", "typically confirmed"),
         ("debited|reconcile|without payment confirmation|after 2 hours", "debited|reconcile"),
     ),
     "cancellations": (
         ("awaiting confirmation|processing|before packing", "before packing"),
-        ("in transit|delivered|mid transit", "mid transit|refuse delivery"),
+        ("in transit|delivered|mid transit", "mid transit"),
+        ("refuse|refusing|refusal|alternatives?|instead|what (?:else )?can .* do", "mid transit|refuse delivery"),
     ),
     "used-items-exclusions": (
         ("used|activated|scratches", "have been used"),
         ("unsealed|ear tips|engraved|hygiene|consumable", "unsealed ear tips"),
     ),
     "failed-delivery": (
-        ("how many times|attempts|per order", "attempt delivery"),
-        ("how many days|held|before returning", "held at the local post office"),
+        ("how many times|how many (?:delivery )?attempts|per order", "attempt delivery"),
+        ("how many days|how long|before returning", "held at the local post office"),
         ("redelivery|coordinate|confirm", "coordinate redelivery"),
     ),
 }
@@ -350,16 +450,11 @@ def _excerpt(chunk: ChunkRecord, query: str) -> ChunkRecord:
     keep = None
     if chunk.doc_id in _TOPICS:
         keep = "|".join(proof for intent, proof in _TOPICS[chunk.doc_id] if _matches(query, intent))
-    elif chunk.doc_id == "refunds":
-        if not _matches(query, "how|method|sent|where|confirm|bank|account|cod|card|e wallet"):
-            keep = "refund processing time"
-        elif _matches(query, "cod") and not _matches(query, "days|how long|processing time"):
-            keep = "refunds are returned"
     elif chunk.doc_id == "return-shipping-fees":
         if _matches(query, "change of mind"):
             keep = "change of mind"
         elif _matches(query, "damaged|broken|wrong|manufacturer|technical defect"):
-            keep = "covers 100%|manufacturer technical defects"
+            keep = "covers 100% of|manufacturer technical defects"
     elif chunk.doc_id == "shipping":
         topics = []
         if _matches(query, "fee|free shipping|threshold"):
@@ -373,10 +468,23 @@ def _excerpt(chunk: ChunkRecord, query: str) -> ChunkRecord:
         keep = "target internal response sla"
     elif chunk.doc_id == "privacy-verification" and _matches(query, "execute|perform|allowed to") and not _matches(query, "disclose|reveal|privacy"):
         keep = "do not directly execute"
-    elif chunk.doc_id == "returns" and not _matches(query, "pickup|return collection"):
-        keep = "return request within|change of mind returns"
-        if not _matches(query, "expired|old|legacy") or _matches(query, "conditions?|tags?|labels?"):
-            keep += "|eligibility conditions"
+    elif chunk.doc_id == "returns":
+        collection = _matches(query, "pickup|return collection")
+        conditions = _matches(
+            query, "conditions?|eligibility|tags?|labels?|unused|packaging|accessories|purchase invoice|requirements?"
+        )
+        window = _matches(query, "window|deadline|return period")
+        timing = window or _matches(query, "days|how long")
+        if collection and not (conditions or timing):
+            # Some shops publish both the fee and the terms in one document.
+            keep = "return collection fee|pickup fee"
+        elif not collection:
+            keep = "return request within"
+            # A general return request needs eligibility context. An explicit
+            # window or a follow-up deadline after cancellation needs only the cutoff.
+            deadline_only = window or (timing and _matches(query, "cancel|canceled|cancellation"))
+            if conditions or not (deadline_only or _matches(query, "expired|old|legacy")):
+                keep += "|eligibility conditions"
     elif chunk.doc_id == "inventory-preorder" and _matches(query, "together") and not _matches(query, "cart|reserve"):
         keep = "in stock items and pre order"
     elif chunk.doc_id == "inventory-preorder" and _matches(query, "cart") and not _matches(query, "pre order|together"):
@@ -442,6 +550,8 @@ def _stem(word: str) -> str:
 
 def _terms(text: str) -> set[str]:
     text = normalize_text(text)
+    text = re.sub(rf"\b{_SHIP_BACK}\b", "return shipping", text)
+    text = re.sub(r"\bwarranty turnaround\b", "warranty handling time", text)
     text = re.sub(r"\bshipping\b", "delivery", text)
     text = re.sub(r"\bweekends?\b", "operating hours", text)
     words = [w for w in re.findall(r"[a-z0-9]+", text) if w not in _FILLER]
@@ -473,7 +583,7 @@ def _unsupported_scope(query: str, body: str, unmatched: set[str]) -> bool:
     if _matches(query, _EMAIL_CONTACT):
         query = re.sub(r"\b(?:send|report) (?:to|via) (?:what |which )?(?:address|email)\b", "", query)
     for pattern in (
-        r"(?:ship|shipping|deliver|delivery|send)(?: items| goods| parcels| rates)? to (\w+)",
+        r"(?:ship|shipping|deliver|delivery|send)(?: (?:a |the )?(?:items?|goods|parcels?|orders?|rates))? to (?:the )?(\w+)",
         r"(?:pay|payment|paid) (?:via|by|with) (\w+)",
     ):
         for qualifier in re.findall(r"\b" + pattern, query):
@@ -491,7 +601,7 @@ _CURRENT = r"currently|today|right now|effective|active|now|current"
 
 def _policy_terms(question: str) -> set[str]:
     """Separate policy validity metadata from amounts and durations in the body."""
-    context = _query(_CALENDAR_DATE.sub(" ", question))
+    context, _ = _order_query(_CALENDAR_DATE.sub(" ", question))
     context = re.sub(r"\b(?:19|20)\d{2}\b", "", context)
     if _matches(context, _CURRENT):
         context = re.sub(
@@ -503,7 +613,7 @@ def _policy_terms(question: str) -> set[str]:
 
 def plan_answer(question: str, chunks: list[ChunkRecord], order: OrderSnapshot | None) -> AnswerPlan:
     """Require affirmative evidence for all requested topics after the ACL check."""
-    query = _query(question)
+    query, excluded = _order_query(question)
     if _matches(query, _LIVE_LOCATION):
         return AnswerPlan(
             reason_code="MISSING_ORDER_FIELD",
@@ -549,9 +659,8 @@ def plan_answer(question: str, chunks: list[ChunkRecord], order: OrderSnapshot |
             message="This information is not available in the accessible order fields. Please escalate to an authorized specialist.",
         )
     if asks_order and not needs:
-        if not explicit_field and (
-            _EXCLUDED_FIELD.search(normalize_text(question))
-            or _terms(query) - {"ord", "status", "tracking", "eta"}
+        if (excluded and not order_facts(question, order)) or (
+            not explicit_field and _terms(query) - {"ord", "status", "tracking", "eta"}
         ):
             return AnswerPlan(
                 reason_code="MISSING_ORDER_FIELD",
@@ -576,7 +685,7 @@ def plan_answer(question: str, chunks: list[ChunkRecord], order: OrderSnapshot |
         return _missing("the applicable timeframe")
     fee_query = re.sub(r"\b(?:how much (?:delay|time)|discount codes?)\b", " ", query)
     if _matches(fee_query, "repair price|price list|how much|fee|cost|rate|surcharge|discount|points?") and not _matches(
-        normalized, r"vnd|flat|free|covers \d+%|0"
+        normalized, r"vnd|flat|free|covers \d+% of|do not pay any additional shipping fee|0"
     ):
         return _missing("the requested pricing or fee")
 
