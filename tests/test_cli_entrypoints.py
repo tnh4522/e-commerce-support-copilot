@@ -1,4 +1,4 @@
-"""End-to-end CLI entrypoint tests (run_batch, evaluate, manage_kb, embeddings)."""
+"""End-to-end CLI entrypoint tests (run_batch, evaluate, manage_kb)."""
 
 from __future__ import annotations
 
@@ -12,10 +12,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-import httpx
-
 from support_copilot.config import DEFAULT_EVAL_PATH, PROJECT_ROOT
-from support_copilot.embeddings import main as embeddings_main
 from support_copilot.evaluate import main as evaluate_main
 from support_copilot.manage_kb import main as manage_kb_main
 from support_copilot.run_batch import main as run_batch_main
@@ -158,20 +155,6 @@ class TestCLIEntrypoints(unittest.TestCase):
         self.assertIn("labels SHA-256", errors.getvalue())
         self.assertFalse(score.exists())
 
-    def test_manage_kb_info_and_embeddings_cli_with_mock_http(self) -> None:
-        data_dir = self.tmp_dir / "db_emb"
+    def test_manage_kb_info(self) -> None:
+        data_dir = self.tmp_dir / "kb_info"
         self.assertEqual(manage_kb_main(["info", "--tenant", "shop-a", "--data-dir", str(data_dir)]), 0)
-
-        def fake_post(self_client, url, json=None, headers=None):
-            return httpx.Response(200, json={"embedding": {"values": [0.5, 0.5, 0.7071]}})
-
-        with patch.dict(
-            "os.environ",
-            {
-                "GEMINI_API_KEY": "fake-key",
-                "GEMINI_EMBEDDING_MODEL": "gemini-embedding-2",
-                "GEMINI_EMBEDDING_PROFILE": "prefix",
-            },
-        ), patch.object(httpx.Client, "post", fake_post):
-            rc = embeddings_main(["--tenant", "shop-b", "--data-dir", str(data_dir)])
-            self.assertEqual(rc, 0)

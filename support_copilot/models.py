@@ -8,7 +8,6 @@ from pydantic import BaseModel, ConfigDict, Field
 
 GenerationStatus = Literal["answered", "insufficient", "clarify", "denied", "provider_error"]
 WorkflowState = Literal["draft", "approved", "handed_off"]
-EmbeddingProfile = Literal["prefix", "task_type"]
 
 
 class Principal(BaseModel):
@@ -210,7 +209,7 @@ class AskRequest(BaseModel):
 
     question: str = Field(min_length=1, max_length=4000)
     order_id: str | None = Field(default=None, max_length=64)
-    retrieval_mode: Literal["lexical", "hybrid"] | None = None
+    retrieval_mode: Literal["lexical"] | None = None
 
 
 class ReviewRequest(BaseModel):

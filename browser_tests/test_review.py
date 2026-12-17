@@ -9,7 +9,7 @@ import unittest
 from contextlib import closing
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from unittest.mock import Mock, patch
+from unittest.mock import patch
 
 import uvicorn
 from playwright.sync_api import expect, sync_playwright
@@ -51,9 +51,7 @@ class TestReviewBrowser(unittest.TestCase):
         sock.bind(("127.0.0.1", 0))
         self.url = f"http://127.0.0.1:{sock.getsockname()[1]}"
         self.provider = ExtractiveProvider()
-        self.embedding = Mock(model="offline-test", profile="prefix")
-        self.embedding.is_configured.return_value = True
-        app = create_app(self.settings, provider=self.provider, embedding_client=self.embedding)
+        app = create_app(self.settings, provider=self.provider)
         server = uvicorn.Server(uvicorn.Config(app, log_level="error"))
         thread = threading.Thread(target=server.run, kwargs={"sockets": [sock]}, daemon=True)
         thread.start()
@@ -126,15 +124,9 @@ class TestReviewBrowser(unittest.TestCase):
             expect(entries.nth(i)).to_contain_text(name)
         self.assert_fits_screen()
 
-    def test_hybrid_missing_index_and_provider_failure(self):
+    def test_provider_failure(self):
         page = self.page
-        page.select_option("#retrieval-select", "hybrid")
-        with page.expect_response("**/api/ask") as result:
-            self.ask()
-        self.assertIn("Missing cached embedding", result.value.json()["retrieval_fallback_reason"])
-        expect(page.locator("#draft-retrieval-pill")).to_contain_text("lexical_fallback")
-        expect(page.locator("#alert-box")).to_contain_text("Semantic embedding index is incomplete")
-        self.embedding.embed_query.assert_not_called()
+        self.ask()
         failure = GenerationOutput(status="provider_error", message="Temporary service disruption.")
         with patch.object(self.provider, "generate", return_value=failure):
             page.click("#btn-ask")

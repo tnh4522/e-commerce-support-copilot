@@ -13,6 +13,7 @@
       <p class="subtitle">Support Agent Assistant: Versioned Policies, Scoped Order Lookup &amp; Human Review (Local Demo)</p>
     </div>
     <div class="topbar-meta">
+      <a class="pill" href="/extraction" lang="vi">Trích xuất phiếu CSKH tiếng Việt</a>
       <span class="pill" id="meta-business-date">Business date: 2026-12-13</span>
       <span class="pill pill-accent" id="meta-kb-rev">KB rev: -</span>
       <span class="pill" id="meta-provider">Provider: -</span>
@@ -48,13 +49,6 @@
             <label class="field field-sm">
               <span>Order ID (optional)</span>
               <input id="order-id-input" type="text" placeholder="e.g., ORD-1001" />
-            </label>
-            <label class="field field-sm">
-              <span>Retrieval mode</span>
-              <select id="retrieval-select">
-                <option value="lexical">lexical (BM25 offline)</option>
-                <option value="hybrid">hybrid (BM25 + Embeddings RRF)</option>
-              </select>
             </label>
             <div class="form-actions">
               <button type="submit" class="btn btn-primary" id="btn-ask">Generate Draft</button>

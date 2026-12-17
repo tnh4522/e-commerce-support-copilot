@@ -16,7 +16,6 @@ const els = {
   askForm: document.getElementById("ask-form"),
   questionInput: document.getElementById("question-input"),
   orderIdInput: document.getElementById("order-id-input"),
-  retrievalSelect: document.getElementById("retrieval-select"),
   btnAsk: document.getElementById("btn-ask"),
   btnLookupOrder: document.getElementById("btn-lookup-order"),
   alertBox: document.getElementById("alert-box"),
@@ -375,9 +374,7 @@ function renderDraft(draft) {
   els.workflowStateBadge.className = draft ? `badge badge-${draft.workflow_state}` : "badge";
   els.draftRevisionPill.textContent = `rev: ${draft?.revision ?? "-"}`;
   els.draftKbRevPill.textContent = `kb_rev: ${draft?.kb_revision ?? "-"}`;
-  els.draftRetrievalPill.textContent = draft?.retrieval_mode === "lexical_fallback"
-    ? "Hybrid → lexical fallback (lexical_fallback)"
-    : `retrieval: ${draft?.retrieval_mode ?? "-"}`;
+  els.draftRetrievalPill.textContent = `retrieval: ${draft?.retrieval_mode ?? "-"}`;
   els.draftIdLabel.textContent = `draft_id: ${draft?.draft_id ?? "-"}`;
   els.nextStep.classList.toggle("alert-error", draft?.status === "provider_error");
   els.nextStep.textContent = nextSteps[draft?.reason_code]
@@ -508,12 +505,6 @@ async function changeDraft(path, options = {}, action = "open") {
         ? `Existing ticket ${draft.ticket.ticket_id} returned. No duplicate created.`
         : `Created ticket ${draft.ticket.ticket_id}.`);
     }
-    if (action === "ask" && draft.retrieval_fallback_reason) {
-      const missingIndex = draft.retrieval_fallback_reason.startsWith("Missing cached embedding");
-      showAlert(missingIndex
-        ? "Semantic embedding index is incomplete. Switched to lexical keyword search."
-        : "Hybrid retrieval is unavailable. Switched to lexical keyword search.");
-    }
     if (draft.original_answer?.error_detail?.startsWith("KB_CHANGED")) {
       await showConflict({code: "KB_CHANGED", message: draft.original_text}, current);
     }
@@ -552,7 +543,6 @@ els.askForm.addEventListener("submit", (event) => {
     body: JSON.stringify({
       question,
       order_id: els.orderIdInput.value.trim() || null,
-      retrieval_mode: els.retrievalSelect.value,
     }),
   }, "ask");
 });
@@ -604,7 +594,6 @@ els.btnRecreate.addEventListener("click", () => {
   clearManualOrder();
   els.questionInput.value = draft.question;
   els.orderIdInput.value = draft.requested_order_id ?? "";
-  els.retrievalSelect.value = draft.requested_retrieval_mode;
   els.askForm.requestSubmit();
 });
 

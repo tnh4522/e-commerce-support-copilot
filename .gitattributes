@@ -1,0 +1,12 @@
+data/extraction/messages.jsonl text eol=lf
+data/extraction/v2/*.jsonl text eol=lf
+data/extraction/v3/*.jsonl text eol=lf
+data/extraction/v4/*.jsonl text eol=lf
+data/extraction/v5/*.jsonl text eol=lf
+# Preserve the exact bytes used by the checkpoint manifests on every platform.
+artifacts/extraction/**/model/* -text whitespace=trailing-space,space-before-tab,cr-at-eol
+artifacts/extraction/model/* -text whitespace=trailing-space,space-before-tab,cr-at-eol
+*.safetensors binary
+support_copilot/eval_extraction.py text eol=lf
+support_copilot/extraction_model.py text eol=lf
+tools/train_extraction.py text eol=lf

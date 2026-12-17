@@ -1,4 +1,4 @@
-"""Tests for corpus versioning, chunking, BM25, embeddings cache, and hybrid RRF retrieval."""
+"""Tests for corpus versioning, chunking, and BM25 retrieval."""
 
 from __future__ import annotations
 
@@ -8,23 +8,11 @@ import tempfile
 import unittest
 from pathlib import Path
 
-import httpx
-
 from support_copilot.config import DEFAULT_CORPUS_PATH, DEFAULT_ORDERS_PATH, Settings
 from support_copilot.db import connect_db, ensure_seeded
-from support_copilot.embeddings import (
-    EmbeddingCache,
-    EmbeddingError,
-    GeminiEmbeddingClient,
-    build_tenant_embeddings,
-    cosine_similarity,
-    format_embed_payload,
-    validate_vector,
-)
 from support_copilot.kb import KnowledgeBase
 from support_copilot.manage_kb import main as manage_kb_main
 from support_copilot.models import DocumentInput
-from support_copilot.retrieval import RetrievalOutcome, Retriever
 from support_copilot.text_utils import chunk_document, compute_content_hash, normalize_text
 
 
@@ -136,119 +124,3 @@ class TestKBAndRetrieval(unittest.TestCase):
         # Shop B returns must remain untouched.
         shop_b_ids = {d.doc_id for d in self.kb.list_active_documents("shop-b", "2026-12-13")}
         self.assertIn("returns", shop_b_ids)
-
-    def test_embedding_profiles_validation_and_cache_key(self) -> None:
-        p_query = format_embed_payload(model="gemini-embedding-2", profile="prefix", text="abc", is_query=True)
-        self.assertEqual(p_query["content"]["parts"][0]["text"], "task: search result | query: abc")
-        p_doc = format_embed_payload(model="gemini-embedding-2", profile="prefix", text="xyz", is_query=False, title="T")
-        self.assertEqual(p_doc["content"]["parts"][0]["text"], "title: T | text: xyz")
-
-        t_query = format_embed_payload(model="gemini-embedding-001", profile="task_type", text="abc", is_query=True)
-        self.assertEqual(t_query["embedContentConfig"]["taskType"], "RETRIEVAL_QUERY")
-        t_doc = format_embed_payload(model="gemini-embedding-001", profile="task_type", text="xyz", is_query=False, title="T")
-        self.assertEqual(t_doc["embedContentConfig"]["taskType"], "RETRIEVAL_DOCUMENT")
-        self.assertEqual(t_doc["embedContentConfig"]["title"], "T")
-
-        for bad in ([], [0.0, 0.0], [1.0, float("nan")], [1.0, float("inf")], ["a"], [True]):
-            with self.assertRaises(EmbeddingError):
-                validate_vector(bad)
-
-        with self.assertRaises(EmbeddingError):
-            cosine_similarity([1.0, 0.0], [1.0, 0.0, 0.0])
-
-        # Cache key miss when text, title, model, or profile changes.
-        cache = EmbeddingCache(self.conn)
-        chunk = self.kb.list_active_chunks("shop-a", "2026-12-13")[0]
-        cache.put_vector(model="m1", profile="prefix", chunk=chunk, vector=[1.0, 0.0])
-        self.assertIsNotNone(cache.get_vector(model="m1", profile="prefix", chunk=chunk))
-        self.assertIsNone(cache.get_vector(model="m2", profile="prefix", chunk=chunk))
-        self.assertIsNone(cache.get_vector(model="m1", profile="task_type", chunk=chunk))
-        self.assertIsNone(
-            cache.get_vector(model="m1", profile="prefix", chunk=chunk.model_copy(update={"title": "Changed"}))
-        )
-        self.assertIsNone(
-            cache.get_vector(model="m1", profile="prefix", chunk=chunk.model_copy(update={"text": "Changed"}))
-        )
-
-    def test_hybrid_rrf_auth_and_explicit_fallback(self) -> None:
-        def handler(request: httpx.Request) -> httpx.Response:
-            body = json.loads(request.content.decode("utf-8"))
-            txt = body["content"]["parts"][0]["text"]
-            if "return" in txt.lower() or "14 calendar days" in txt.lower():
-                vec = [0.95, 0.05, 0.0]
-            elif "shipping" in txt.lower() or "25,000" in txt.lower():
-                vec = [0.05, 0.95, 0.0]
-            else:
-                vec = [0.1, 0.1, 0.9]
-            return httpx.Response(200, json={"embedding": {"values": vec}})
-
-        mock_http = httpx.Client(transport=httpx.MockTransport(handler))
-        emb_client = GeminiEmbeddingClient(
-            api_key="test-key",
-            model="gemini-embedding-2",
-            profile="prefix",
-            http_client=mock_http,
-        )
-        retriever = Retriever(self.conn, self.kb, embedding_client=emb_client)
-
-        # Before building index -> MUST fall back explicitly to lexical_fallback.
-        res_before: RetrievalOutcome = retriever.retrieve(
-            query="returns policy",
-            tenant_id="shop-a",
-            business_date="2026-12-13",
-            mode="hybrid",
-            top_k=4,
-        )
-        self.assertEqual(res_before.retrieval_mode, "lexical_fallback")
-        self.assertIsNotNone(res_before.fallback_reason)
-
-        # Build embeddings for shop-a and shop-b.
-        build_tenant_embeddings(self.conn, self.kb, emb_client, tenant_id="shop-a", business_date="2026-12-13")
-        build_tenant_embeddings(self.conn, self.kb, emb_client, tenant_id="shop-b", business_date="2026-12-13")
-
-        res_hybrid = retriever.retrieve(
-            query="returns",
-            tenant_id="shop-a",
-            business_date="2026-12-13",
-            mode="hybrid",
-            top_k=4,
-        )
-        self.assertEqual(res_hybrid.retrieval_mode, "hybrid")
-        self.assertEqual(len(res_hybrid.chunks), 4)
-        self.assertTrue(all(c.tenant_id == "shop-a" for c in res_hybrid.chunks))
-
-        # Deleting a doc must exclude it from hybrid results even though its vector remains in embedding_cache!
-        self.kb.delete_document("returns", "shop-a")
-        res_after_del = retriever.retrieve(
-            query="returns",
-            tenant_id="shop-a",
-            business_date="2026-12-13",
-            mode="hybrid",
-            top_k=4,
-        )
-        self.assertEqual(res_after_del.retrieval_mode, "hybrid")
-        self.assertFalse(any(c.doc_id == "returns" for c in res_after_del.chunks))
-        cached_still_exists = self.conn.execute(
-            "SELECT COUNT(*) AS c FROM embedding_cache WHERE chunk_id LIKE 'shop-a__returns%';"
-        ).fetchone()["c"]
-        self.assertGreater(cached_still_exists, 0)
-
-        # If embedding endpoint fails at query time, fall back cleanly to lexical_fallback.
-        failing_client = GeminiEmbeddingClient(
-            api_key="test-key",
-            model="gemini-embedding-2",
-            profile="prefix",
-            http_client=httpx.Client(
-                transport=httpx.MockTransport(lambda req: httpx.Response(503, text="unavailable"))
-            ),
-        )
-        failing_retriever = Retriever(self.conn, self.kb, embedding_client=failing_client)
-        res_err = failing_retriever.retrieve(
-            query="shipping",
-            tenant_id="shop-a",
-            business_date="2026-12-13",
-            mode="hybrid",
-            top_k=4,
-        )
-        self.assertEqual(res_err.retrieval_mode, "lexical_fallback")
-        self.assertIn("503", res_err.fallback_reason or "")

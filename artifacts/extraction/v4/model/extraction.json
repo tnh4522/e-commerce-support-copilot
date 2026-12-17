@@ -1,0 +1,394 @@
+{
+  "base_model": "distilbert/distilbert-base-multilingual-cased",
+  "base_revision": "45c032ab32cc946ad88a166f7cb282f58c753c2e",
+  "base_sha256": "fcf002be901b9ad708e0df430b8d18deaa4b3fe3519e24e9017a5ee17ca2c228",
+  "data_sha256": "00d0ca7f8505c2a43dd6f4b96621b5e06c04003f2a70e840672e3f11574235b1",
+  "seed": 42,
+  "device": "cpu",
+  "cpu": "Intel64 Family 6 Model 165 Stepping 2, GenuineIntel",
+  "platform": "Windows-11-10.0.28120-SP0",
+  "python": "3.12.10",
+  "torch": "2.8.0+cpu",
+  "transformers": "4.55.4",
+  "threads": 4,
+  "batch_size": 8,
+  "epochs": 8,
+  "max_length": 128,
+  "intents": [
+    "tracking",
+    "return_exchange",
+    "refund",
+    "other_review"
+  ],
+  "tags": [
+    "O",
+    "B-order_id",
+    "I-order_id",
+    "B-product",
+    "I-product",
+    "B-reason",
+    "I-reason"
+  ],
+  "train_rows": 1144,
+  "dev_rows": 40,
+  "trainable_parameters": 14184203,
+  "total_parameters": 134742539,
+  "fine_tuned_encoder_layers": 2,
+  "encoder_lr": 2e-05,
+  "head_lr": 0.0002,
+  "best_epoch": 6,
+  "selection": "mean of strict product F1, strict reason F1 and exact-ticket rate on dev",
+  "history": [
+    {
+      "epoch": 1,
+      "loss": 0.7394156969719,
+      "train_seconds": 58.988277599914,
+      "dev_seconds": 0.9288220000453293,
+      "entity_micro_f1": 0.6290322580645161,
+      "intent_macro_f1": 0.8010746563378142,
+      "product_f1": 0.5116279069767442,
+      "reason_f1": 0.1935483870967742,
+      "order_id_f1": 1.0,
+      "exact_tickets": 9,
+      "selection_score": 0.31005876469117283
+    },
+    {
+      "epoch": 2,
+      "loss": 0.5951329469680786,
+      "train_seconds": 53.322369200061075,
+      "dev_seconds": 0.8420051999855787,
+      "entity_micro_f1": 0.608,
+      "intent_macro_f1": 0.775219298245614,
+      "product_f1": 0.4444444444444444,
+      "reason_f1": 0.2,
+      "order_id_f1": 1.0,
+      "exact_tickets": 10,
+      "selection_score": 0.2981481481481481
+    },
+    {
+      "epoch": 3,
+      "loss": 0.4813338825544277,
+      "train_seconds": 52.95830579998437,
+      "dev_seconds": 0.8199212000472471,
+      "entity_micro_f1": 0.6285714285714286,
+      "intent_macro_f1": 0.8213118580765639,
+      "product_f1": 0.47058823529411764,
+      "reason_f1": 0.358974358974359,
+      "order_id_f1": 1.0,
+      "exact_tickets": 8,
+      "selection_score": 0.3431875314228255
+    },
+    {
+      "epoch": 4,
+      "loss": 0.40623006693549923,
+      "train_seconds": 53.7028306000866,
+      "dev_seconds": 0.8639240999473259,
+      "entity_micro_f1": 0.6086956521739131,
+      "intent_macro_f1": 0.8517676767676767,
+      "product_f1": 0.40816326530612246,
+      "reason_f1": 0.358974358974359,
+      "order_id_f1": 1.0,
+      "exact_tickets": 10,
+      "selection_score": 0.3390458747601605
+    },
+    {
+      "epoch": 5,
+      "loss": 0.33811453036911837,
+      "train_seconds": 53.67415580002125,
+      "dev_seconds": 0.8081002000253648,
+      "entity_micro_f1": 0.6176470588235294,
+      "intent_macro_f1": 0.875139842359522,
+      "product_f1": 0.5,
+      "reason_f1": 0.2631578947368421,
+      "order_id_f1": 1.0,
+      "exact_tickets": 10,
+      "selection_score": 0.33771929824561403
+    },
+    {
+      "epoch": 6,
+      "loss": 0.29442802410234103,
+      "train_seconds": 52.99586600007024,
+      "dev_seconds": 1.012752900016494,
+      "entity_micro_f1": 0.6567164179104478,
+      "intent_macro_f1": 0.8020849224510551,
+      "product_f1": 0.4897959183673469,
+      "reason_f1": 0.4,
+      "order_id_f1": 1.0,
+      "exact_tickets": 12,
+      "selection_score": 0.39659863945578233
+    },
+    {
+      "epoch": 7,
+      "loss": 0.24581674585392424,
+      "train_seconds": 49.05951409996487,
+      "dev_seconds": 0.7509958000155166,
+      "entity_micro_f1": 0.6474820143884892,
+      "intent_macro_f1": 0.875139842359522,
+      "product_f1": 0.5306122448979592,
+      "reason_f1": 0.35,
+      "order_id_f1": 1.0,
+      "exact_tickets": 11,
+      "selection_score": 0.38520408163265313
+    },
+    {
+      "epoch": 8,
+      "loss": 0.2123081418913561,
+      "train_seconds": 52.43858039996121,
+      "dev_seconds": 1.02849439997226,
+      "entity_micro_f1": 0.6616541353383458,
+      "intent_macro_f1": 0.8260025062656642,
+      "product_f1": 0.5,
+      "reason_f1": 0.41025641025641024,
+      "order_id_f1": 1.0,
+      "exact_tickets": 11,
+      "selection_score": 0.39508547008547007
+    }
+  ],
+  "total_seconds": 440.0851918000262,
+  "peak_rss_bytes": 1367842816,
+  "weight_sha256": "bdad8c9e33690f25b8ff68fb92586eca541d95c1a3aa7e6f4de15b2d56f53f63",
+  "base_git_commit": "8426ed77d5b382a5000eec3edc5a3e009dc7ef85",
+  "trainer_sha256": "af1e43b0709005d36bb7a2e525d14c175f03892a75ab46ad79d8dbb743cc8f57",
+  "training_augmentations": [
+    {
+      "path": "data/extraction/v2/train-extra.jsonl",
+      "rows": 320,
+      "sha256": "be317f65dde60cf96e8c1ed24996812346384b9f2e39035aff3feac524e374b5"
+    },
+    {
+      "path": "data/extraction/v3/train-extra.jsonl",
+      "rows": 384,
+      "sha256": "070f1d1b3b9a632dbd20af5028d8f577822bc206c4decbbe776cb4c0984ed282"
+    },
+    {
+      "path": "data/extraction/v4/train-extra.jsonl",
+      "rows": 320,
+      "sha256": "7df236feb6ed0c7bac0f27293afc6513d5fef92239de26ecd8dcfd24e22790bc"
+    }
+  ],
+  "extra_train_rows": 1024,
+  "product_boundary_weight": 1.0,
+  "warm_start_sha256": "312c885407f7fcc3e014cf394df36355d3ea4ee3ce1f01c50de602875dbfe5c8",
+  "review_threshold": 0.9,
+  "decoder": {
+    "log_transition": [
+      [
+        -0.12647772933445087,
+        -3.639158150046532,
+        -9.547241088215463,
+        -2.7845115812835837,
+        -9.547241088215463,
+        -3.4881178926336665,
+        -9.547241088215463
+      ],
+      [
+        -6.035481432524756,
+        -6.035481432524756,
+        -0.014458083175229888,
+        -6.035481432524756,
+        -6.035481432524756,
+        -6.035481432524756,
+        -6.035481432524756
+      ],
+      [
+        -1.5037887548345963,
+        -7.4570320891223805,
+        -0.2739203873790994,
+        -7.4570320891223805,
+        -7.4570320891223805,
+        -4.198935551100899,
+        -7.4570320891223805
+      ],
+      [
+        -6.915723448631314,
+        -6.915723448631314,
+        -6.915723448631314,
+        -6.915723448631314,
+        -0.005970166986503796,
+        -6.915723448631314,
+        -6.915723448631314
+      ],
+      [
+        -1.8030956230143913,
+        -7.529943370601589,
+        -8.628555659269699,
+        -8.628555659269699,
+        -0.1986647962562573,
+        -4.246529024595817,
+        -8.628555659269699
+      ],
+      [
+        -6.424869023905388,
+        -6.424869023905388,
+        -6.424869023905388,
+        -6.424869023905388,
+        -6.424869023905388,
+        -6.424869023905388,
+        -0.00977206473379249
+      ],
+      [
+        -1.9775415521964557,
+        -8.389359819906353,
+        -8.389359819906353,
+        -8.389359819906353,
+        -8.389359819906353,
+        -8.389359819906353,
+        -0.15029448813708435
+      ]
+    ],
+    "log_loss_weights": [
+      0.0,
+      1.803218130057822,
+      1.0854441982326,
+      1.3581373476483292,
+      0.49886353025780567,
+      1.605785258722261,
+      0.6184033322463007
+    ],
+    "transition_weight": 0.5,
+    "prior_correction": 1.0
+  },
+  "dev_decoder_trials": [
+    {
+      "method": "greedy",
+      "entity_micro_f1": 0.4827586206896552,
+      "intent_macro_f1": 0.8020849224510551,
+      "product_f1": 0.3561643835616438,
+      "reason_f1": 0.1568627450980392,
+      "order_id_f1": 1.0,
+      "exact_tickets": 8,
+      "selection_score": 0.23767570955322767
+    },
+    {
+      "method": "viterbi",
+      "transition_weight": 0.0,
+      "prior_correction": 0.0,
+      "entity_micro_f1": 0.5769230769230769,
+      "intent_macro_f1": 0.8020849224510551,
+      "product_f1": 0.3939393939393939,
+      "reason_f1": 0.35,
+      "order_id_f1": 1.0,
+      "exact_tickets": 9,
+      "selection_score": 0.322979797979798
+    },
+    {
+      "method": "viterbi",
+      "transition_weight": 0.5,
+      "prior_correction": 0.0,
+      "entity_micro_f1": 0.624113475177305,
+      "intent_macro_f1": 0.8020849224510551,
+      "product_f1": 0.48148148148148145,
+      "reason_f1": 0.32432432432432434,
+      "order_id_f1": 1.0,
+      "exact_tickets": 11,
+      "selection_score": 0.3602686019352686
+    },
+    {
+      "method": "viterbi",
+      "transition_weight": 1.0,
+      "prior_correction": 0.0,
+      "entity_micro_f1": 0.6470588235294118,
+      "intent_macro_f1": 0.8020849224510551,
+      "product_f1": 0.5098039215686274,
+      "reason_f1": 0.34285714285714286,
+      "order_id_f1": 1.0,
+      "exact_tickets": 12,
+      "selection_score": 0.38422035480859007
+    },
+    {
+      "method": "viterbi",
+      "transition_weight": 0.5,
+      "prior_correction": 1.0,
+      "entity_micro_f1": 0.6567164179104478,
+      "intent_macro_f1": 0.8020849224510551,
+      "product_f1": 0.4897959183673469,
+      "reason_f1": 0.4,
+      "order_id_f1": 1.0,
+      "exact_tickets": 12,
+      "selection_score": 0.39659863945578233
+    },
+    {
+      "method": "viterbi",
+      "transition_weight": 1.0,
+      "prior_correction": 1.0,
+      "entity_micro_f1": 0.6511627906976745,
+      "intent_macro_f1": 0.8020849224510551,
+      "product_f1": 0.4782608695652174,
+      "reason_f1": 0.36363636363636365,
+      "order_id_f1": 1.0,
+      "exact_tickets": 13,
+      "selection_score": 0.388965744400527
+    }
+  ],
+  "inference_sha256": "6acf644232ea400591ecdb0d1d1ead6d1c5560d08c582c3787ceeec6192848c6",
+  "calibration": {
+    "split": "dev",
+    "rows": 40,
+    "eligible": 27,
+    "min_support": 5,
+    "min_intent_accuracy": 0.9,
+    "candidates": [
+      {
+        "threshold": 0.0,
+        "correct": 23,
+        "total": 27
+      },
+      {
+        "threshold": 0.1,
+        "correct": 23,
+        "total": 27
+      },
+      {
+        "threshold": 0.2,
+        "correct": 23,
+        "total": 27
+      },
+      {
+        "threshold": 0.3,
+        "correct": 23,
+        "total": 27
+      },
+      {
+        "threshold": 0.4,
+        "correct": 23,
+        "total": 27
+      },
+      {
+        "threshold": 0.5,
+        "correct": 23,
+        "total": 26
+      },
+      {
+        "threshold": 0.6,
+        "correct": 23,
+        "total": 26
+      },
+      {
+        "threshold": 0.7,
+        "correct": 21,
+        "total": 24
+      },
+      {
+        "threshold": 0.8,
+        "correct": 20,
+        "total": 23
+      },
+      {
+        "threshold": 0.9,
+        "correct": 18,
+        "total": 20
+      },
+      {
+        "threshold": 0.95,
+        "correct": 18,
+        "total": 19
+      },
+      {
+        "threshold": 1.0,
+        "correct": 0,
+        "total": 0
+      }
+    ]
+  },
+  "calibration_seconds": 7.3648503998992965
+}

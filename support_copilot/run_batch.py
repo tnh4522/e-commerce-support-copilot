@@ -192,10 +192,8 @@ def run_batch_predictions(
                 "split": split,
                 "business_date": settings.business_date,
                 "provider": settings.provider,
-                "model": settings.gemini_model if settings.provider == "gemini" else "extractive-baseline",
+                "model": "extractive-baseline",
                 "models_observed": sorted(models_used),
-                "embedding_model": settings.gemini_embedding_model,
-                "embedding_profile": settings.gemini_embedding_profile,
                 "prompt_versions": sorted(prompt_versions),
                 "kb_revision": svc.kb.get_revision(),
                 "top_k": settings.top_k,
@@ -225,13 +223,13 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Run batch predictions on dev/test evaluation split.")
     parser.add_argument(
         "--provider",
-        choices=("extractive", "gemini"),
+        choices=("extractive",),
         default=None,
         help="Generation provider",
     )
     parser.add_argument(
         "--retrieval",
-        choices=("lexical", "hybrid"),
+        choices=("lexical",),
         default=None,
         help="Retrieval mode",
     )

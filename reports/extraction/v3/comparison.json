@@ -1,0 +1,1095 @@
+{
+  "data_sha256": {
+    "original": "00d0ca7f8505c2a43dd6f4b96621b5e06c04003f2a70e840672e3f11574235b1",
+    "extra": "be317f65dde60cf96e8c1ed24996812346384b9f2e39035aff3feac524e374b5",
+    "blind": "570f2af90bf0663585846144120061c3eceede3bd951b64352c85cc08c082bdf",
+    "extra_v3": "070f1d1b3b9a632dbd20af5028d8f577822bc206c4decbbe776cb4c0984ed282",
+    "blind_v3": "68b19a75fab6d1beac98ba78d52714c8006123e381c29469dc979992738bc4ff"
+  },
+  "data_rows": {
+    "train": 120,
+    "dev": 40,
+    "test": 40,
+    "extra": 320,
+    "blind": 64,
+    "extra_v3": 384,
+    "blind_v3": 64
+  },
+  "scorer_sha256": "93ede8a81434ae42d8d14211338bbb271fd0d56fda6a448a23a47df2afa1d259",
+  "checkpoint_sha256": {
+    "v2": {
+      "config.json": "821c852eb15d597f2c8d2a7624f5a5035874bb4c4ab671808f590afdeddf2f2c",
+      "extraction.json": "5a4b6b43bbea8b25caaec46feec2cf7a3cbdac4ee012fb373d3bc4059e91e711",
+      "model.safetensors": "d94e68fe1aa70d8394f6f7eeabcf3a4e41c1823ae1d1635ece63c2502793e144",
+      "special_tokens_map.json": "5aa43c2f985a25296d5a5ce621c2f77376ca8091a47993c492fd5460b895b140",
+      "tokenizer.json": "68376ce5e989db0c0bdb282422a99e12e449c1f97a1a18daf705626db0d57b83",
+      "tokenizer_config.json": "10258d33efc1531f04b1425bb63f5a68cd060e1e1860b6d7e6ee0af7100c02c0",
+      "vocab.txt": "fe0fda7c425b48c516fc8f160d594c8022a0808447475c1a7c6d6479763f310c"
+    },
+    "v3": {
+      "config.json": "821c852eb15d597f2c8d2a7624f5a5035874bb4c4ab671808f590afdeddf2f2c",
+      "extraction.json": "d32ae9fb6b7cd61a8f86a5dcfb154decb260801bac2c446570ffde6b1617bbe8",
+      "model.safetensors": "312c885407f7fcc3e014cf394df36355d3ea4ee3ce1f01c50de602875dbfe5c8",
+      "special_tokens_map.json": "5aa43c2f985a25296d5a5ce621c2f77376ca8091a47993c492fd5460b895b140",
+      "tokenizer.json": "68376ce5e989db0c0bdb282422a99e12e449c1f97a1a18daf705626db0d57b83",
+      "tokenizer_config.json": "10258d33efc1531f04b1425bb63f5a68cd060e1e1860b6d7e6ee0af7100c02c0",
+      "vocab.txt": "fe0fda7c425b48c516fc8f160d594c8022a0808447475c1a7c6d6479763f310c"
+    }
+  },
+  "samples": {
+    "dev": {
+      "v2": {
+        "n": 40,
+        "fields": {
+          "order_id": {
+            "tp": 25,
+            "fp": 0,
+            "fn": 0,
+            "support": 25,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "product": {
+            "tp": 17,
+            "fp": 8,
+            "fn": 9,
+            "support": 26,
+            "precision": 0.68,
+            "recall": 0.6538461538461539,
+            "f1": 0.6666666666666666
+          },
+          "reason": {
+            "tp": 5,
+            "fp": 11,
+            "fn": 17,
+            "support": 22,
+            "precision": 0.3125,
+            "recall": 0.22727272727272727,
+            "f1": 0.2631578947368421
+          },
+          "micro": {
+            "tp": 47,
+            "fp": 19,
+            "fn": 26,
+            "support": 73,
+            "precision": 0.7121212121212122,
+            "recall": 0.6438356164383562,
+            "f1": 0.6762589928057554
+          }
+        },
+        "intent_macro_f1": 0.7281372549019608,
+        "confusion": {
+          "tracking": {
+            "tracking": 6,
+            "return_exchange": 1,
+            "refund": 0,
+            "other_review": 3
+          },
+          "return_exchange": {
+            "tracking": 1,
+            "return_exchange": 6,
+            "refund": 0,
+            "other_review": 3
+          },
+          "refund": {
+            "tracking": 0,
+            "return_exchange": 0,
+            "refund": 9,
+            "other_review": 1
+          },
+          "other_review": {
+            "tracking": 1,
+            "return_exchange": 0,
+            "refund": 1,
+            "other_review": 8
+          }
+        },
+        "exact": 9,
+        "review_intent_count": 15,
+        "direct_route_exact": 6,
+        "direct_route_count": 25,
+        "review_policy": {
+          "flagged": 30,
+          "unflagged": 10,
+          "unflagged_exact": 5
+        },
+        "slices": {
+          "missing_order": {
+            "n": 15,
+            "exact": 3
+          },
+          "one_order": {
+            "n": 25,
+            "exact": 6
+          },
+          "multiple_orders": {
+            "n": 0,
+            "exact": 0
+          },
+          "unaccented": {
+            "n": 8,
+            "exact": 1
+          },
+          "negation_cue": {
+            "n": 16,
+            "exact": 5
+          }
+        },
+        "latency_ms": {
+          "p50": 21.603700006380677,
+          "p95": 25.374299963004887
+        },
+        "span_errors": {
+          "product": {
+            "correct": 17,
+            "wrong_label": 2,
+            "missed": 4,
+            "boundary": 3
+          },
+          "order_id": {
+            "correct": 25
+          },
+          "reason": {
+            "missed": 11,
+            "boundary": 4,
+            "correct": 5,
+            "wrong_label": 2
+          }
+        }
+      },
+      "v3": {
+        "n": 40,
+        "fields": {
+          "order_id": {
+            "tp": 25,
+            "fp": 0,
+            "fn": 0,
+            "support": 25,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "product": {
+            "tp": 15,
+            "fp": 7,
+            "fn": 11,
+            "support": 26,
+            "precision": 0.6818181818181818,
+            "recall": 0.5769230769230769,
+            "f1": 0.625
+          },
+          "reason": {
+            "tp": 5,
+            "fp": 9,
+            "fn": 17,
+            "support": 22,
+            "precision": 0.35714285714285715,
+            "recall": 0.22727272727272727,
+            "f1": 0.2777777777777778
+          },
+          "micro": {
+            "tp": 45,
+            "fp": 16,
+            "fn": 28,
+            "support": 73,
+            "precision": 0.7377049180327869,
+            "recall": 0.6164383561643836,
+            "f1": 0.6716417910447762
+          }
+        },
+        "intent_macro_f1": 0.7234848484848485,
+        "confusion": {
+          "tracking": {
+            "tracking": 7,
+            "return_exchange": 1,
+            "refund": 0,
+            "other_review": 2
+          },
+          "return_exchange": {
+            "tracking": 2,
+            "return_exchange": 6,
+            "refund": 1,
+            "other_review": 1
+          },
+          "refund": {
+            "tracking": 0,
+            "return_exchange": 1,
+            "refund": 8,
+            "other_review": 1
+          },
+          "other_review": {
+            "tracking": 1,
+            "return_exchange": 0,
+            "refund": 1,
+            "other_review": 8
+          }
+        },
+        "exact": 11,
+        "review_intent_count": 12,
+        "direct_route_exact": 6,
+        "direct_route_count": 28,
+        "review_policy": {
+          "flagged": 23,
+          "unflagged": 17,
+          "unflagged_exact": 6
+        },
+        "slices": {
+          "missing_order": {
+            "n": 15,
+            "exact": 3
+          },
+          "one_order": {
+            "n": 25,
+            "exact": 8
+          },
+          "multiple_orders": {
+            "n": 0,
+            "exact": 0
+          },
+          "unaccented": {
+            "n": 8,
+            "exact": 1
+          },
+          "negation_cue": {
+            "n": 16,
+            "exact": 4
+          }
+        },
+        "latency_ms": {
+          "p50": 21.84900001157075,
+          "p95": 24.93140008300543
+        },
+        "span_errors": {
+          "product": {
+            "correct": 15,
+            "wrong_label": 2,
+            "missed": 5,
+            "boundary": 4
+          },
+          "order_id": {
+            "correct": 25
+          },
+          "reason": {
+            "missed": 11,
+            "boundary": 5,
+            "correct": 5,
+            "wrong_label": 1
+          }
+        }
+      },
+      "paired_exact": {
+        "both_correct": 7,
+        "fixed": 4,
+        "regressed": 2,
+        "both_wrong": 27
+      },
+      "delta": {
+        "field_f1_percentage_points": {
+          "order_id": 0.0,
+          "product": -4.1666666666666625,
+          "reason": 1.46198830409357,
+          "micro": -0.46172017609792393
+        },
+        "exact_tickets": 2,
+        "exact_percentage_points": 5.0
+      }
+    },
+    "test": {
+      "v2": {
+        "n": 40,
+        "fields": {
+          "order_id": {
+            "tp": 25,
+            "fp": 0,
+            "fn": 0,
+            "support": 25,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "product": {
+            "tp": 10,
+            "fp": 11,
+            "fn": 17,
+            "support": 27,
+            "precision": 0.47619047619047616,
+            "recall": 0.37037037037037035,
+            "f1": 0.4166666666666667
+          },
+          "reason": {
+            "tp": 10,
+            "fp": 6,
+            "fn": 10,
+            "support": 20,
+            "precision": 0.625,
+            "recall": 0.5,
+            "f1": 0.5555555555555556
+          },
+          "micro": {
+            "tp": 45,
+            "fp": 17,
+            "fn": 27,
+            "support": 72,
+            "precision": 0.7258064516129032,
+            "recall": 0.625,
+            "f1": 0.6716417910447762
+          }
+        },
+        "intent_macro_f1": 0.7211328976034859,
+        "confusion": {
+          "tracking": {
+            "tracking": 7,
+            "return_exchange": 1,
+            "refund": 0,
+            "other_review": 2
+          },
+          "return_exchange": {
+            "tracking": 1,
+            "return_exchange": 5,
+            "refund": 1,
+            "other_review": 3
+          },
+          "refund": {
+            "tracking": 0,
+            "return_exchange": 1,
+            "refund": 7,
+            "other_review": 2
+          },
+          "other_review": {
+            "tracking": 0,
+            "return_exchange": 0,
+            "refund": 0,
+            "other_review": 10
+          }
+        },
+        "exact": 13,
+        "review_intent_count": 17,
+        "direct_route_exact": 11,
+        "direct_route_count": 23,
+        "review_policy": {
+          "flagged": 23,
+          "unflagged": 17,
+          "unflagged_exact": 11
+        },
+        "slices": {
+          "missing_order": {
+            "n": 16,
+            "exact": 3
+          },
+          "one_order": {
+            "n": 23,
+            "exact": 9
+          },
+          "multiple_orders": {
+            "n": 1,
+            "exact": 1
+          },
+          "unaccented": {
+            "n": 8,
+            "exact": 1
+          },
+          "negation_cue": {
+            "n": 17,
+            "exact": 6
+          }
+        },
+        "latency_ms": {
+          "p50": 21.70069993007928,
+          "p95": 25.326100061647594
+        },
+        "span_errors": {
+          "order_id": {
+            "correct": 25
+          },
+          "product": {
+            "correct": 10,
+            "boundary": 8,
+            "missed": 8,
+            "wrong_label": 1
+          },
+          "reason": {
+            "correct": 10,
+            "wrong_label": 2,
+            "boundary": 4,
+            "missed": 4
+          }
+        }
+      },
+      "v3": {
+        "n": 40,
+        "fields": {
+          "order_id": {
+            "tp": 25,
+            "fp": 0,
+            "fn": 0,
+            "support": 25,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "product": {
+            "tp": 10,
+            "fp": 10,
+            "fn": 17,
+            "support": 27,
+            "precision": 0.5,
+            "recall": 0.37037037037037035,
+            "f1": 0.425531914893617
+          },
+          "reason": {
+            "tp": 13,
+            "fp": 4,
+            "fn": 7,
+            "support": 20,
+            "precision": 0.7647058823529411,
+            "recall": 0.65,
+            "f1": 0.7027027027027027
+          },
+          "micro": {
+            "tp": 48,
+            "fp": 14,
+            "fn": 24,
+            "support": 72,
+            "precision": 0.7741935483870968,
+            "recall": 0.6666666666666666,
+            "f1": 0.7164179104477612
+          }
+        },
+        "intent_macro_f1": 0.8441770186335403,
+        "confusion": {
+          "tracking": {
+            "tracking": 9,
+            "return_exchange": 0,
+            "refund": 0,
+            "other_review": 1
+          },
+          "return_exchange": {
+            "tracking": 1,
+            "return_exchange": 6,
+            "refund": 1,
+            "other_review": 2
+          },
+          "refund": {
+            "tracking": 1,
+            "return_exchange": 0,
+            "refund": 9,
+            "other_review": 0
+          },
+          "other_review": {
+            "tracking": 0,
+            "return_exchange": 0,
+            "refund": 0,
+            "other_review": 10
+          }
+        },
+        "exact": 16,
+        "review_intent_count": 13,
+        "direct_route_exact": 13,
+        "direct_route_count": 27,
+        "review_policy": {
+          "flagged": 21,
+          "unflagged": 19,
+          "unflagged_exact": 10
+        },
+        "slices": {
+          "missing_order": {
+            "n": 16,
+            "exact": 6
+          },
+          "one_order": {
+            "n": 23,
+            "exact": 9
+          },
+          "multiple_orders": {
+            "n": 1,
+            "exact": 1
+          },
+          "unaccented": {
+            "n": 8,
+            "exact": 1
+          },
+          "negation_cue": {
+            "n": 17,
+            "exact": 7
+          }
+        },
+        "latency_ms": {
+          "p50": 22.12350000627339,
+          "p95": 25.644599925726652
+        },
+        "span_errors": {
+          "order_id": {
+            "correct": 25
+          },
+          "product": {
+            "correct": 10,
+            "missed": 8,
+            "boundary": 8,
+            "wrong_label": 1
+          },
+          "reason": {
+            "correct": 13,
+            "missed": 4,
+            "boundary": 2,
+            "wrong_label": 1
+          }
+        }
+      },
+      "paired_exact": {
+        "both_correct": 12,
+        "fixed": 4,
+        "regressed": 1,
+        "both_wrong": 23
+      },
+      "delta": {
+        "field_f1_percentage_points": {
+          "order_id": 0.0,
+          "product": 0.886524822695034,
+          "reason": 14.714714714714717,
+          "micro": 4.477611940298498
+        },
+        "exact_tickets": 3,
+        "exact_percentage_points": 7.5
+      }
+    },
+    "blind": {
+      "v2": {
+        "n": 64,
+        "fields": {
+          "order_id": {
+            "tp": 32,
+            "fp": 0,
+            "fn": 0,
+            "support": 32,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "product": {
+            "tp": 18,
+            "fp": 33,
+            "fn": 39,
+            "support": 57,
+            "precision": 0.35294117647058826,
+            "recall": 0.3157894736842105,
+            "f1": 0.3333333333333333
+          },
+          "reason": {
+            "tp": 19,
+            "fp": 27,
+            "fn": 26,
+            "support": 45,
+            "precision": 0.41304347826086957,
+            "recall": 0.4222222222222222,
+            "f1": 0.4175824175824176
+          },
+          "micro": {
+            "tp": 69,
+            "fp": 60,
+            "fn": 65,
+            "support": 134,
+            "precision": 0.5348837209302325,
+            "recall": 0.5149253731343284,
+            "f1": 0.5247148288973384
+          }
+        },
+        "intent_macro_f1": 0.5868547118547118,
+        "confusion": {
+          "tracking": {
+            "tracking": 8,
+            "return_exchange": 4,
+            "refund": 0,
+            "other_review": 4
+          },
+          "return_exchange": {
+            "tracking": 2,
+            "return_exchange": 10,
+            "refund": 1,
+            "other_review": 3
+          },
+          "refund": {
+            "tracking": 0,
+            "return_exchange": 2,
+            "refund": 10,
+            "other_review": 4
+          },
+          "other_review": {
+            "tracking": 1,
+            "return_exchange": 5,
+            "refund": 1,
+            "other_review": 9
+          }
+        },
+        "exact": 7,
+        "review_intent_count": 20,
+        "direct_route_exact": 5,
+        "direct_route_count": 44,
+        "review_policy": {
+          "flagged": 44,
+          "unflagged": 20,
+          "unflagged_exact": 4
+        },
+        "slices": {
+          "missing_order": {
+            "n": 32,
+            "exact": 4
+          },
+          "one_order": {
+            "n": 32,
+            "exact": 3
+          },
+          "multiple_orders": {
+            "n": 0,
+            "exact": 0
+          },
+          "unaccented": {
+            "n": 16,
+            "exact": 1
+          },
+          "negation_cue": {
+            "n": 25,
+            "exact": 2
+          }
+        },
+        "latency_ms": {
+          "p50": 23.8538000266999,
+          "p95": 27.930099982768297
+        },
+        "span_errors": {
+          "product": {
+            "boundary": 21,
+            "missed": 12,
+            "correct": 18,
+            "wrong_label": 6
+          },
+          "order_id": {
+            "correct": 32
+          },
+          "reason": {
+            "missed": 11,
+            "correct": 19,
+            "wrong_label": 5,
+            "boundary": 10
+          }
+        }
+      },
+      "v3": {
+        "n": 64,
+        "fields": {
+          "order_id": {
+            "tp": 32,
+            "fp": 0,
+            "fn": 0,
+            "support": 32,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "product": {
+            "tp": 23,
+            "fp": 28,
+            "fn": 34,
+            "support": 57,
+            "precision": 0.45098039215686275,
+            "recall": 0.40350877192982454,
+            "f1": 0.42592592592592593
+          },
+          "reason": {
+            "tp": 17,
+            "fp": 18,
+            "fn": 28,
+            "support": 45,
+            "precision": 0.4857142857142857,
+            "recall": 0.37777777777777777,
+            "f1": 0.425
+          },
+          "micro": {
+            "tp": 72,
+            "fp": 46,
+            "fn": 62,
+            "support": 134,
+            "precision": 0.6101694915254238,
+            "recall": 0.5373134328358209,
+            "f1": 0.5714285714285714
+          }
+        },
+        "intent_macro_f1": 0.6543291753128341,
+        "confusion": {
+          "tracking": {
+            "tracking": 8,
+            "return_exchange": 3,
+            "refund": 0,
+            "other_review": 5
+          },
+          "return_exchange": {
+            "tracking": 2,
+            "return_exchange": 9,
+            "refund": 1,
+            "other_review": 4
+          },
+          "refund": {
+            "tracking": 0,
+            "return_exchange": 2,
+            "refund": 13,
+            "other_review": 1
+          },
+          "other_review": {
+            "tracking": 1,
+            "return_exchange": 1,
+            "refund": 2,
+            "other_review": 12
+          }
+        },
+        "exact": 12,
+        "review_intent_count": 22,
+        "direct_route_exact": 10,
+        "direct_route_count": 42,
+        "review_policy": {
+          "flagged": 38,
+          "unflagged": 26,
+          "unflagged_exact": 7
+        },
+        "slices": {
+          "missing_order": {
+            "n": 32,
+            "exact": 4
+          },
+          "one_order": {
+            "n": 32,
+            "exact": 8
+          },
+          "multiple_orders": {
+            "n": 0,
+            "exact": 0
+          },
+          "unaccented": {
+            "n": 16,
+            "exact": 0
+          },
+          "negation_cue": {
+            "n": 25,
+            "exact": 5
+          }
+        },
+        "latency_ms": {
+          "p50": 23.719499935396016,
+          "p95": 27.331999968737364
+        },
+        "span_errors": {
+          "product": {
+            "missed": 12,
+            "boundary": 18,
+            "correct": 23,
+            "wrong_label": 4
+          },
+          "order_id": {
+            "correct": 32
+          },
+          "reason": {
+            "missed": 11,
+            "wrong_label": 5,
+            "correct": 17,
+            "boundary": 12
+          }
+        }
+      },
+      "paired_exact": {
+        "both_correct": 6,
+        "fixed": 6,
+        "regressed": 1,
+        "both_wrong": 51
+      },
+      "delta": {
+        "field_f1_percentage_points": {
+          "order_id": 0.0,
+          "product": 9.259259259259261,
+          "reason": 0.7417582417582391,
+          "micro": 4.671374253123295
+        },
+        "exact_tickets": 5,
+        "exact_percentage_points": 7.8125
+      }
+    },
+    "blind_v3": {
+      "v2": {
+        "n": 64,
+        "fields": {
+          "order_id": {
+            "tp": 30,
+            "fp": 2,
+            "fn": 2,
+            "support": 32,
+            "precision": 0.9375,
+            "recall": 0.9375,
+            "f1": 0.9375
+          },
+          "product": {
+            "tp": 15,
+            "fp": 29,
+            "fn": 41,
+            "support": 56,
+            "precision": 0.3409090909090909,
+            "recall": 0.26785714285714285,
+            "f1": 0.3
+          },
+          "reason": {
+            "tp": 9,
+            "fp": 35,
+            "fn": 28,
+            "support": 37,
+            "precision": 0.20454545454545456,
+            "recall": 0.24324324324324326,
+            "f1": 0.2222222222222222
+          },
+          "micro": {
+            "tp": 54,
+            "fp": 66,
+            "fn": 71,
+            "support": 125,
+            "precision": 0.45,
+            "recall": 0.432,
+            "f1": 0.44081632653061226
+          }
+        },
+        "intent_macro_f1": 0.709192698677543,
+        "confusion": {
+          "tracking": {
+            "tracking": 12,
+            "return_exchange": 3,
+            "refund": 0,
+            "other_review": 1
+          },
+          "return_exchange": {
+            "tracking": 1,
+            "return_exchange": 10,
+            "refund": 0,
+            "other_review": 5
+          },
+          "refund": {
+            "tracking": 0,
+            "return_exchange": 0,
+            "refund": 15,
+            "other_review": 1
+          },
+          "other_review": {
+            "tracking": 0,
+            "return_exchange": 7,
+            "refund": 1,
+            "other_review": 8
+          }
+        },
+        "exact": 5,
+        "review_intent_count": 15,
+        "direct_route_exact": 5,
+        "direct_route_count": 49,
+        "review_policy": {
+          "flagged": 39,
+          "unflagged": 25,
+          "unflagged_exact": 2
+        },
+        "slices": {
+          "missing_order": {
+            "n": 35,
+            "exact": 1
+          },
+          "one_order": {
+            "n": 26,
+            "exact": 2
+          },
+          "multiple_orders": {
+            "n": 3,
+            "exact": 2
+          },
+          "unaccented": {
+            "n": 16,
+            "exact": 1
+          },
+          "negation_cue": {
+            "n": 29,
+            "exact": 2
+          }
+        },
+        "latency_ms": {
+          "p50": 24.87590000964701,
+          "p95": 30.19830002449453
+        },
+        "span_errors": {
+          "product": {
+            "correct": 15,
+            "missed": 14,
+            "wrong_label": 7,
+            "boundary": 20
+          },
+          "reason": {
+            "boundary": 12,
+            "correct": 9,
+            "missed": 12,
+            "wrong_label": 4
+          },
+          "order_id": {
+            "correct": 30,
+            "boundary": 2
+          }
+        }
+      },
+      "v3": {
+        "n": 64,
+        "fields": {
+          "order_id": {
+            "tp": 30,
+            "fp": 2,
+            "fn": 2,
+            "support": 32,
+            "precision": 0.9375,
+            "recall": 0.9375,
+            "f1": 0.9375
+          },
+          "product": {
+            "tp": 17,
+            "fp": 29,
+            "fn": 39,
+            "support": 56,
+            "precision": 0.3695652173913043,
+            "recall": 0.30357142857142855,
+            "f1": 0.3333333333333333
+          },
+          "reason": {
+            "tp": 14,
+            "fp": 21,
+            "fn": 23,
+            "support": 37,
+            "precision": 0.4,
+            "recall": 0.3783783783783784,
+            "f1": 0.3888888888888889
+          },
+          "micro": {
+            "tp": 61,
+            "fp": 52,
+            "fn": 64,
+            "support": 125,
+            "precision": 0.5398230088495575,
+            "recall": 0.488,
+            "f1": 0.5126050420168067
+          }
+        },
+        "intent_macro_f1": 0.6985795454545455,
+        "confusion": {
+          "tracking": {
+            "tracking": 13,
+            "return_exchange": 1,
+            "refund": 0,
+            "other_review": 2
+          },
+          "return_exchange": {
+            "tracking": 2,
+            "return_exchange": 9,
+            "refund": 0,
+            "other_review": 5
+          },
+          "refund": {
+            "tracking": 0,
+            "return_exchange": 0,
+            "refund": 16,
+            "other_review": 0
+          },
+          "other_review": {
+            "tracking": 1,
+            "return_exchange": 7,
+            "refund": 1,
+            "other_review": 7
+          }
+        },
+        "exact": 9,
+        "review_intent_count": 14,
+        "direct_route_exact": 8,
+        "direct_route_count": 50,
+        "review_policy": {
+          "flagged": 36,
+          "unflagged": 28,
+          "unflagged_exact": 5
+        },
+        "slices": {
+          "missing_order": {
+            "n": 35,
+            "exact": 3
+          },
+          "one_order": {
+            "n": 26,
+            "exact": 4
+          },
+          "multiple_orders": {
+            "n": 3,
+            "exact": 2
+          },
+          "unaccented": {
+            "n": 16,
+            "exact": 1
+          },
+          "negation_cue": {
+            "n": 29,
+            "exact": 1
+          }
+        },
+        "latency_ms": {
+          "p50": 24.07319995108992,
+          "p95": 30.118399998173118
+        },
+        "span_errors": {
+          "product": {
+            "boundary": 22,
+            "missed": 14,
+            "correct": 17,
+            "wrong_label": 3
+          },
+          "reason": {
+            "boundary": 8,
+            "correct": 14,
+            "wrong_label": 7,
+            "missed": 8
+          },
+          "order_id": {
+            "correct": 30,
+            "boundary": 2
+          }
+        }
+      },
+      "paired_exact": {
+        "both_correct": 4,
+        "fixed": 5,
+        "regressed": 1,
+        "both_wrong": 54
+      },
+      "delta": {
+        "field_f1_percentage_points": {
+          "order_id": 0.0,
+          "product": 3.3333333333333326,
+          "reason": 16.666666666666668,
+          "micro": 7.178871548619442
+        },
+        "exact_tickets": 4,
+        "exact_percentage_points": 6.25
+      }
+    }
+  },
+  "diagnostic_product_transitions": {
+    "boundary": {
+      "missed": 1,
+      "boundary": 14,
+      "correct": 6
+    },
+    "missed": {
+      "boundary": 2,
+      "missed": 10
+    },
+    "correct": {
+      "correct": 16,
+      "boundary": 2
+    },
+    "wrong_label": {
+      "wrong_label": 4,
+      "correct": 1,
+      "missed": 1
+    }
+  }
+}

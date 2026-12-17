@@ -51,14 +51,14 @@ class Settings:
     provider: str = "extractive"
     retrieval_mode: str = "lexical"
     top_k: int = 4
-    gemini_api_key: str | None = None
-    gemini_model: str | None = None
-    gemini_embedding_model: str | None = None
-    gemini_embedding_profile: str = "prefix"
-    gemini_base_url: str = "https://generativelanguage.googleapis.com/v1beta"
-    request_timeout_s: float = 30.0
     host: str = "127.0.0.1"
     port: int = 8001
+
+    def __post_init__(self) -> None:
+        if self.provider != "extractive":
+            raise ValueError(f"Unsupported draft provider: {self.provider}")
+        if self.retrieval_mode != "lexical":
+            raise ValueError(f"Unsupported retrieval mode: {self.retrieval_mode}")
 
     @property
     def db_path(self) -> Path:
@@ -77,15 +77,6 @@ class Settings:
             provider=os.environ.get("COPILOT_PROVIDER", "extractive").strip().lower(),
             retrieval_mode=os.environ.get("COPILOT_RETRIEVAL", "lexical").strip().lower(),
             top_k=int(os.environ.get("COPILOT_TOP_K", "4")),
-            gemini_api_key=os.environ.get("GEMINI_API_KEY") or None,
-            gemini_model=os.environ.get("GEMINI_MODEL") or None,
-            gemini_embedding_model=os.environ.get("GEMINI_EMBEDDING_MODEL") or None,
-            gemini_embedding_profile=os.environ.get("GEMINI_EMBEDDING_PROFILE", "prefix").strip().lower(),
-            gemini_base_url=os.environ.get(
-                "GEMINI_BASE_URL",
-                "https://generativelanguage.googleapis.com/v1beta",
-            ).rstrip("/"),
-            request_timeout_s=float(os.environ.get("COPILOT_TIMEOUT_S", "30.0")),
             host=os.environ.get("COPILOT_HOST", "127.0.0.1"),
             port=int(os.environ.get("COPILOT_PORT", "8001")),
         )

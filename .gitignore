@@ -1,4 +1,10 @@
 .venv/
+.venv-ml/
+artifacts/extraction/model/model.safetensors
+artifacts/extraction/v2/model/model.safetensors
+artifacts/extraction/v3/model/model.safetensors
+artifacts/extraction/v4/model/model.safetensors
+artifacts/extraction/v5/model/model.safetensors
 __pycache__/
 *.py[cod]
 *.sqlite

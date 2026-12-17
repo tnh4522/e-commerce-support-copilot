@@ -13,6 +13,18 @@ from .models import DocumentInput
 from .text_utils import chunk_document, compute_content_hash, make_chunk_id
 
 SCHEMA_SQL = """
+CREATE TABLE IF NOT EXISTS extraction_tickets (
+    id TEXT PRIMARY KEY,
+    tenant_id TEXT NOT NULL,
+    customer_id TEXT NOT NULL,
+    actor_id TEXT NOT NULL,
+    message TEXT NOT NULL,
+    prediction TEXT NOT NULL,
+    reviewed TEXT,
+    created_at TEXT NOT NULL,
+    confirmed_at TEXT
+);
+
 CREATE TABLE IF NOT EXISTS kb_state (
     id INTEGER PRIMARY KEY CHECK (id = 1),
     kb_revision INTEGER NOT NULL DEFAULT 1,
@@ -52,18 +64,6 @@ CREATE TABLE IF NOT EXISTS chunks (
 
 CREATE INDEX IF NOT EXISTS idx_chunks_lookup
     ON chunks (tenant_id, doc_id, version, status);
-
-CREATE TABLE IF NOT EXISTS embedding_cache (
-    cache_key TEXT PRIMARY KEY,
-    model TEXT NOT NULL,
-    profile TEXT NOT NULL,
-    tenant_id TEXT NOT NULL,
-    chunk_id TEXT NOT NULL,
-    title TEXT NOT NULL,
-    dimensions INTEGER NOT NULL,
-    vector_json TEXT NOT NULL,
-    updated_at TEXT NOT NULL
-);
 
 CREATE TABLE IF NOT EXISTS orders (
     order_id TEXT PRIMARY KEY,

@@ -9,7 +9,6 @@ import uuid
 from .answering import claim_excerpt, order_facts, plan_answer, supported_values
 from .config import Settings
 from .db import utc_now_iso, write_transaction
-from .embeddings import GeminiEmbeddingClient
 from .evidence import contains_directive, select_evidence
 from .kb import KnowledgeBase
 from .models import (
@@ -23,7 +22,7 @@ from .models import (
     Principal,
 )
 from .orders import OrderRepository, resolve_order_routing
-from .providers import REVIEW_REQUIRED, DraftProvider, ExtractiveProvider, GeminiProvider
+from .providers import REVIEW_REQUIRED, DraftProvider, ExtractiveProvider
 from .retrieval import Retriever
 
 
@@ -42,17 +41,6 @@ class ConflictError(RuntimeError):
 
 class ValidationError(ValueError):
     """Raised when input fails workflow validation rules."""
-
-
-def create_default_provider(settings: Settings) -> DraftProvider:
-    if settings.provider == "gemini":
-        return GeminiProvider(
-            api_key=settings.gemini_api_key,
-            model=settings.gemini_model,
-            base_url=settings.gemini_base_url,
-            timeout_s=settings.request_timeout_s,
-        )
-    return ExtractiveProvider()
 
 
 def _row_to_audit(row: sqlite3.Row) -> AuditEvent:
@@ -97,21 +85,13 @@ class SupportCopilotService:
         conn: sqlite3.Connection,
         settings: Settings,
         provider: DraftProvider | None = None,
-        embedding_client: GeminiEmbeddingClient | None = None,
     ) -> None:
         self.conn = conn
         self.settings = settings
         self.kb = KnowledgeBase(conn)
         self.orders = OrderRepository(conn)
-        self.embedding_client = embedding_client or GeminiEmbeddingClient(
-            api_key=settings.gemini_api_key,
-            model=settings.gemini_embedding_model,
-            profile=settings.gemini_embedding_profile,
-            base_url=settings.gemini_base_url,
-            timeout_s=settings.request_timeout_s,
-        )
-        self.retriever = Retriever(conn, self.kb, embedding_client=self.embedding_client)
-        self.provider = provider or create_default_provider(settings)
+        self.retriever = Retriever(self.kb)
+        self.provider = provider or ExtractiveProvider()
 
     def _insert_audit(
         self,

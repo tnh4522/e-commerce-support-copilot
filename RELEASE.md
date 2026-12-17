@@ -28,7 +28,6 @@ $env:COPILOT_PROVIDER = "extractive"
 $env:COPILOT_RETRIEVAL = "lexical"
 $env:COPILOT_BUSINESS_DATE = "2026-12-13"
 $env:COPILOT_TOP_K = "4"
-$env:GEMINI_API_KEY = ""
 $env:COPILOT_DATA_DIR = Join-Path (Get-Location) ("data/runtime/demo-" + [guid]::NewGuid().ToString("N"))
 Write-Output $env:COPILOT_DATA_DIR
 & $py -m support_copilot --host 127.0.0.1 --port 8001

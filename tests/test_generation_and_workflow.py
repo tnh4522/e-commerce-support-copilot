@@ -1,23 +1,20 @@
-"""Tests for Gemini structured generation, post-checks, human review, KB_CHANGED, and idempotent handoff."""
+"""Tests for post-checks, human review, KB_CHANGED, and idempotent handoff."""
 
 from __future__ import annotations
 
 import concurrent.futures
-import json
 import shutil
 import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-import httpx
-
 from support_copilot.config import DEFAULT_CORPUS_PATH, DEFAULT_ORDERS_PATH, Settings, resolve_principal
 from support_copilot.db import connect_db, ensure_seeded
 from support_copilot.kb import KnowledgeBase
 from support_copilot.manage_kb import main as manage_kb_main
 from support_copilot.models import ChunkRecord, DocumentInput, OrderSnapshot, Principal
-from support_copilot.providers import DraftProvider, GeminiProvider
+from support_copilot.providers import DraftProvider
 from support_copilot.service import ConflictError, DraftNotFoundError, SupportCopilotService, ValidationError
 
 
@@ -75,96 +72,6 @@ class TestGenerationAndWorkflow(unittest.TestCase):
     def tearDown(self) -> None:
         self.conn.close()
         shutil.rmtree(self.tmp_dir, ignore_errors=True)
-
-    def test_gemini_provider_structured_output_and_usage(self) -> None:
-        captured: dict = {}
-
-        def handler(request: httpx.Request) -> httpx.Response:
-            captured["url"] = str(request.url)
-            captured["api_key"] = request.headers.get("x-goog-api-key")
-            body = json.loads(request.content.decode("utf-8"))
-            captured["body"] = body
-
-            user_txt = body["contents"][0]["parts"][0]["text"]
-            # Pull first chunk_id from ALLOWED_SOURCE_IDS
-            line = next(l for l in user_txt.splitlines() if l.startswith("ALLOWED_SOURCE_IDS:"))
-            allowed = json.loads(line.split("ALLOWED_SOURCE_IDS:", 1)[1].strip())
-            ans = {
-                "status": "answered",
-                "claims": [
-                    {
-                        "text": "You can submit a return request within 14 calendar days.",
-                        "source_ids": [allowed[0]],
-                    }
-                ],
-            }
-            return httpx.Response(
-                200,
-                json={
-                    "candidates": [{"content": {"parts": [{"text": json.dumps(ans, ensure_ascii=False)}]}}],
-                    "usageMetadata": {
-                        "promptTokenCount": 320,
-                        "candidatesTokenCount": 42,
-                        "totalTokenCount": 362,
-                    },
-                },
-            )
-
-        gem = GeminiProvider(
-            api_key="fake-key",
-            model="gemini-4-hydrogen",
-            http_client=httpx.Client(transport=httpx.MockTransport(handler)),
-        )
-        svc = SupportCopilotService(conn=self.conn, settings=self.settings, provider=gem)
-        alice = resolve_principal("alice")
-        draft = svc.ask(principal=alice, question="How many days does Shop A allow for returns?")
-
-        self.assertIn("/models/gemini-4-hydrogen:generateContent", captured["url"])
-        self.assertEqual(captured["api_key"], "fake-key")
-        self.assertEqual(
-            captured["body"]["generationConfig"]["responseMimeType"],
-            "application/json",
-        )
-        self.assertEqual(draft.status, "answered")
-        self.assertEqual(draft.usage["totalTokenCount"], 362)
-        self.assertEqual(len(draft.claims), 1)
-        claim = draft.claims[0]
-        excerpt = claim.excerpts[claim.source_ids[0]]
-        self.assertIn("from the delivery date", excerpt)
-        self.assertIn("tags and labels", excerpt)
-        self.assertNotEqual(claim.text, excerpt)
-
-    def test_gemini_rejects_fabricated_source_id_and_handles_http_errors(self) -> None:
-        def bad_cite_handler(_: httpx.Request) -> httpx.Response:
-            ans = {
-                "status": "answered",
-                "claims": [{"text": "Fabricated source", "source_ids": ["fabricated__chunk_id"]}],
-            }
-            return httpx.Response(
-                200,
-                json={"candidates": [{"content": {"parts": [{"text": json.dumps(ans)}]}}]},
-            )
-
-        gem_bad = GeminiProvider(
-            api_key="fake-key",
-            model="gemini-4-hydrogen",
-            http_client=httpx.Client(transport=httpx.MockTransport(bad_cite_handler)),
-        )
-        svc_bad = SupportCopilotService(conn=self.conn, settings=self.settings, provider=gem_bad)
-        draft = svc_bad.ask(principal=resolve_principal("alice"), question="How many days for returns?")
-        self.assertEqual(draft.status, "provider_error")
-        self.assertEqual(draft.claims, [])
-
-        gem_err = GeminiProvider(
-            api_key="fake-key",
-            model="gemini-4-hydrogen",
-            http_client=httpx.Client(
-                transport=httpx.MockTransport(lambda req: httpx.Response(500, text="server error"))
-            ),
-        )
-        svc_err = SupportCopilotService(conn=self.conn, settings=self.settings, provider=gem_err)
-        draft_err = svc_err.ask(principal=resolve_principal("alice"), question="How many days for returns?")
-        self.assertEqual(draft_err.status, "provider_error")
 
     def test_post_check_aborts_if_kb_mutates_during_generation(self) -> None:
         svc = SupportCopilotService(

@@ -13,7 +13,7 @@ from fastapi.staticfiles import StaticFiles
 from . import __version__
 from .config import DEMO_PRINCIPALS, Settings, resolve_principal
 from .db import connect_db, ensure_seeded
-from .embeddings import GeminiEmbeddingClient
+from .extraction_api import extraction_router
 from .models import (
     ApproveRequest,
     AskRequest,
@@ -40,7 +40,6 @@ def create_app(
     settings: Settings | None = None,
     *,
     provider: DraftProvider | None = None,
-    embedding_client: GeminiEmbeddingClient | None = None,
 ) -> FastAPI:
     """Create a configured FastAPI application instance."""
     resolved_settings = settings or Settings.from_env()
@@ -67,7 +66,6 @@ def create_app(
                 conn=conn,
                 settings=resolved_settings,
                 provider=provider,
-                embedding_client=embedding_client,
             )
 
     def get_principal(
@@ -80,6 +78,12 @@ def create_app(
                 status_code=400,
                 detail={"error": "INVALID_CONTEXT", "message": str(exc)},
             ) from exc
+
+    api.include_router(extraction_router(resolved_settings.db_path, get_principal))
+
+    @api.get("/extraction", include_in_schema=False)
+    def serve_extraction() -> FileResponse:
+        return FileResponse(STATIC_DIR / "extraction.html")
 
     @api.get("/", include_in_schema=False)
     def serve_index() -> FileResponse:

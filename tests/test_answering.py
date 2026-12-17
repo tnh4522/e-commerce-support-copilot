@@ -1,19 +1,16 @@
 """Evidence routing, concise answers, and strict model response handling."""
 
-import json
 import unittest
 from contextlib import closing
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
-import httpx
-
 from support_copilot.answering import plan_answer
 from support_copilot.config import Settings, resolve_principal
 from support_copilot.db import connect_db, ensure_seeded
-from support_copilot.providers import GeminiProvider, build_gemini_user_prompt
-from support_copilot.service import ConflictError, SupportCopilotService
+from support_copilot.models import Claim, GenerationOutput
+from support_copilot.service import SupportCopilotService
 
 
 class TestAnswering(unittest.TestCase):
@@ -126,7 +123,7 @@ class TestAnswering(unittest.TestCase):
             with self.subTest(question=question):
                 self.assert_focused_reply(question, {"address-changes": "free of charge"})
 
-    def test_excluded_field_lists_and_sku_projection_reach_both_providers(self):
+    def test_excluded_field_lists_and_sku_projection(self):
         for suffix, expected, excluded in (
             ("Show status and total. Don't list product names, SKUs or quantities.",
              ["in_transit", "1010000 VND"], ["AUDIO-PRO-X1", "×", "VNPOST-A1001"]),
@@ -144,15 +141,10 @@ class TestAnswering(unittest.TestCase):
             with self.subTest(suffix=suffix):
                 draft = self.ask(f"For ORD-1001, {suffix}")
                 self.assertEqual(draft.status, "answered")
-                prompt = build_gemini_user_prompt(
-                    principal=self.alice, question=draft.question, chunks=[], order_snapshot=draft.order_snapshot,
-                    business_date=self.settings.business_date,
-                )
-                for text in (draft.original_text, prompt):
-                    for value in expected:
-                        self.assertIn(value, text)
-                    for value in ["Pro X1", "Charging Cable", *excluded]:
-                        self.assertNotIn(value, text)
+                for value in expected:
+                    self.assertIn(value, draft.original_text)
+                for value in ["Pro X1", "Charging Cable", *excluded]:
+                    self.assertNotIn(value, draft.original_text)
         self.assertEqual(self.ask("Don't show the products in ORD-1001.").status, "insufficient")
         items = self.ask("What items are in ORD-1001? Please skip the quantities.")
         self.assertIn("Pro X1", items.original_text)
@@ -216,7 +208,7 @@ class TestAnswering(unittest.TestCase):
         self.assertIn("free of charge", both.original_text)
         self.assertIn("2 layers of shockproof bubble wrap", both.original_text)
 
-    def test_negated_items_are_excluded_from_order_facts_and_prompt(self):
+    def test_negated_items_are_excluded_from_order_facts(self):
         for question in (
             "For order ORD-1001, I only need the total amount, no need to list the products.",
             "Do not list the items and quantities of ORD-1001; just give me the total.",
@@ -226,13 +218,8 @@ class TestAnswering(unittest.TestCase):
                 draft = self.ask(question)
                 self.assertEqual(len(draft.claims), 1)
                 self.assertIn("1010000 VND", draft.original_text)
-                prompt = build_gemini_user_prompt(
-                    principal=self.alice, question=question, chunks=[], order_snapshot=draft.order_snapshot,
-                    business_date=self.settings.business_date,
-                )
-                for text in (draft.original_text, prompt):
-                    self.assertNotIn("Pro X1", text)
-                    self.assertNotIn("Charging Cable", text)
+                self.assertNotIn("Pro X1", draft.original_text)
+                self.assertNotIn("Charging Cable", draft.original_text)
         self.assertIn("Pro X1", self.ask("List the products in ORD-1001, no need for the total amount.").original_text)
         self.assertEqual(self.ask("No need to list the products on ORD-1001.").status, "insufficient")
 
@@ -435,20 +422,15 @@ class TestAnswering(unittest.TestCase):
         self.assertIn("do not directly execute", permissions.current_text)
         self.assertTrue(all("privacy-verification" in c.source_ids[0] for c in permissions.claims))
 
-    def test_order_projection_omits_unrequested_fields_in_reply_and_prompt(self):
+    def test_order_projection_omits_unrequested_fields_in_reply(self):
         draft = self.ask("What is the tracking number?", explicit_order_id="ORD-1001")
         self.assertEqual(draft.status, "answered")
         self.assertEqual(len(draft.claims), 1)
         self.assertEqual(draft.claims[0].source_ids, ["order:ORD-1001"])
         snapshot = draft.order_snapshot
-        prompt = build_gemini_user_prompt(
-            principal=self.alice, question=draft.question, chunks=[], order_snapshot=snapshot,
-            business_date=self.settings.business_date,
-        )
-        for text in (draft.original_text, prompt):
-            self.assertIn(snapshot.tracking, text)
-            for other in (snapshot.eta, snapshot.status, snapshot.observed_at, snapshot.items[0].name, str(snapshot.total)):
-                self.assertNotIn(other, text)
+        self.assertIn(snapshot.tracking, draft.original_text)
+        for other in (snapshot.eta, snapshot.status, snapshot.observed_at, snapshot.items[0].name, str(snapshot.total)):
+            self.assertNotIn(other, draft.original_text)
         eta = self.ask("What is the estimated delivery date of ORD-1001?")
         self.assertIn("Estimated", eta.current_text)
         self.assertNotIn(snapshot.tracking, eta.current_text)
@@ -456,73 +438,31 @@ class TestAnswering(unittest.TestCase):
         self.assertIn("No tracking number recorded yet", self.ask("Tracking number ORD-2001?", "bob").current_text)
         self.assertEqual(self.ask("Tracking number and card number for ORD-1001?").reason_code, "MISSING_ORDER_FIELD")
 
-    def mock_gemini(self, handler):
-        client = self.enterContext(httpx.Client(transport=httpx.MockTransport(handler)))
-        self.service.provider = GeminiProvider(api_key="test", model="mock", http_client=client)
-
-    def test_gemini_rejects_json_with_invalid_types_or_shape_before_approval(self):
-        def envelope(payload):
-            return {"candidates": [{"content": {"parts": [{"text": json.dumps(payload)}]}}]}
-
-        valid = {"status": "insufficient", "claims": []}
-        responses = [
-            [], "top-level string", {"candidates": {}}, {"candidates": [None]},
-            {"candidates": [{"content": []}]},
-            {"candidates": [{"content": {"parts": [{"text": 123}]}}]},
-            {**envelope(valid), "usageMetadata": []},
-            {**envelope(valid), "usageMetadata": {"totalTokenCount": "12"}},
-            {**envelope(valid), "promptFeedback": False},
-            envelope(None), envelope([]), envelope({"status": "answered", "claims": []}),
-            envelope({**valid, "claims": {}}), envelope({**valid, "insufficient_reason": 123}),
-            envelope({**valid, "clarifying_question": []}),
-            envelope({"status": "answered", "claims": [{"text": 1, "source_ids": ["a"]}]}),
-            envelope({"status": "answered", "claims": [{"text": " ", "source_ids": ["a"]}]}),
-            envelope({"status": "answered", "claims": [{"text": "text", "source_ids": [7]}]}),
-        ]
-        self.mock_gemini(lambda request: httpx.Response(200, json=response))
-        for response in responses:
-            with self.subTest(response=response):
-                draft = self.ask("How many days for returns?")
-                self.assertEqual(draft.status, "provider_error")
-                self.assertEqual(draft.original_answer["error_detail"], "INVALID_GEMINI_RESPONSE")
-                self.assertEqual(draft.claims, [])
-                with self.assertRaises(ConflictError) as caught:
-                    self.service.approve_draft(principal=self.alice, draft_id=draft.draft_id, expected_revision=1)
-                self.assertEqual(caught.exception.code, "INVALID_DRAFT_STATUS")
-
-    def test_gemini_cannot_move_figures_between_sources_or_promise_an_eta(self):
-        def handler(request):
-            prompt = json.loads(request.content)["contents"][0]["parts"][0]["text"]
-            line = next(s for s in prompt.splitlines() if s.startswith("ALLOWED_SOURCE_IDS:"))
-            ids = json.loads(line.split(":", 1)[1])
-            if len(ids) == 2:
+    def test_claim_values_and_required_source_checks(self):
+        def mock_claims(question, principal, chunks, order_snapshot, business_date):
+            if order_snapshot:
+                claims = [Claim(text="Guaranteed delivery on 2026-12-15.", source_ids=[order_snapshot.source_id])]
+            elif len(chunks) == 1:
+                claims = [Claim(text="14 calendar days", source_ids=["fabricated__chunk_id"])]
+            elif question.startswith("How many days"):
                 claims = [
-                    {"text": "The fee is 30,000 VND.", "source_ids": [ids[0]]},
-                    {"text": "Returns are allowed within 14 calendar days.", "source_ids": [ids[1]]},
+                    Claim(text="The fee is 30,000 VND.", source_ids=[chunks[0].chunk_id]),
+                    Claim(text="Returns are allowed within 14 calendar days.", source_ids=[chunks[1].chunk_id]),
                 ]
             else:
-                claims = [{"text": "Guaranteed delivery on 2026-12-15.", "source_ids": ids}]
-            answer = {"status": "answered", "claims": claims}
-            return httpx.Response(200, json={"candidates": [{"content": {"parts": [{"text": json.dumps(answer)}]}}]})
+                claims = [Claim(text="14 calendar days", source_ids=[chunks[0].chunk_id])]
+            return GenerationOutput(status="answered", claims=claims)
 
-        self.mock_gemini(handler)
-        for question in ("How many days for change-of-mind returns and who covers the fee?", "ETA ORD-1001?"):
-            draft = self.ask(question)
-            self.assertEqual(draft.status, "provider_error")
-            self.assertEqual(draft.original_answer["error_detail"], "UNSUPPORTED_CLAIM_VALUE")
-            self.assertEqual(draft.claims, [])
-
-    def test_gemini_missing_one_required_source_is_blocked(self):
-        def handler(request):
-            prompt = json.loads(request.content)["contents"][0]["parts"][0]["text"]
-            line = next(s for s in prompt.splitlines() if s.startswith("ALLOWED_SOURCE_IDS:"))
-            ids = json.loads(line.split(":", 1)[1])
-            self.assertEqual(len(ids), 2)
-            answer = {"status": "answered", "claims": [{"text": "14 calendar days", "source_ids": ids[:1]}]}
-            return httpx.Response(200, json={"candidates": [{"content": {"parts": [{"text": json.dumps(answer)}]}}]})
-
-        self.mock_gemini(handler)
-        draft = self.ask("How many days for change-of-mind returns and who covers the fee?")
-        self.assertEqual(draft.status, "provider_error")
-        self.assertEqual(draft.original_answer["error_detail"], "MISSING_REQUIRED_CITATIONS")
-        self.assertEqual(draft.claims, [])
+        cases = (
+            ("How many days for change-of-mind returns and who covers the fee?", "UNSUPPORTED_CLAIM_VALUE"),
+            ("ETA ORD-1001?", "UNSUPPORTED_CLAIM_VALUE"),
+            ("How many days for returns?", "UNALLOWED_SOURCE_IDS"),
+            ("What is the change-of-mind return window and who covers the fee?", "MISSING_REQUIRED_CITATIONS"),
+        )
+        with patch.object(self.service.provider, "generate", side_effect=mock_claims):
+            for question, detail in cases:
+                with self.subTest(question=question):
+                    draft = self.ask(question)
+                    self.assertEqual(draft.status, "provider_error")
+                    self.assertEqual(draft.original_answer["error_detail"], detail)
+                    self.assertEqual(draft.claims, [])

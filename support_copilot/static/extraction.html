@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Phiếu CSKH · E-commerce Support Copilot</title>
+  <link rel="stylesheet" href="/static/styles.css">
+  <style>
+    .ticket {max-width: 760px; margin: 2rem auto; padding: 0 1rem}
+    .ticket .field, .ticket fieldset {margin: 0 0 1rem}
+    .ticket fieldset {padding: 0; border: 0}
+    .ticket h2 {margin-top: 0; font-size: 1.2rem}
+    #evidence {white-space: pre-wrap; overflow-wrap: anywhere; line-height: 2}
+    mark {padding: .12em .18em; border-radius: .2rem; background: #d0eafe}
+    mark[data-label="reason"] {background: #ffedb9}
+    mark[data-label="product"] {background: #d4f3dd}
+  </style>
+  <script src="/static/extraction.js" defer></script>
+</head>
+<body>
+  <header class="topbar"><div class="topbar-brand"><h1>Phiếu chăm sóc khách hàng</h1></div><a class="pill" href="/">Tra cứu đơn và chính sách</a></header>
+  <main class="ticket">
+    <form id="extract" class="card">
+      <label class="field"><span>Tin nhắn của khách</span><textarea id="message" required rows="4" maxlength="4000" placeholder="Dán tin nhắn tiếng Việt của khách"></textarea></label>
+      <button class="btn btn-primary" type="submit">Trích xuất phiếu</button>
+    </form>
+    <p id="status" role="status" aria-live="polite"></p>
+    <form id="review" class="card" hidden>
+      <h2>Duyệt phiếu</h2><p id="evidence"></p>
+      <fieldset id="fields">
+        <label class="field"><span>Chuyển đến nhóm</span><select id="intent">
+          <option value="tracking">Theo dõi giao hàng</option><option value="return_exchange">Đổi / trả hàng</option>
+          <option value="refund">Hoàn tiền</option><option value="other_review">Tiếp nhận thủ công</option>
+        </select></label>
+        <p class="hint">Mỗi giá trị một dòng. Để trống nếu khách chưa cung cấp.</p>
+        <label class="field"><span>Mã đơn</span><textarea id="order_id" rows="2"></textarea></label>
+        <label class="field"><span>Sản phẩm</span><textarea id="product" rows="2"></textarea></label>
+        <label class="field"><span>Lý do khách nêu</span><textarea id="reason" rows="2"></textarea></label>
+        <button class="btn btn-primary" type="submit">Xác nhận và chuyển phiếu</button>
+      </fieldset>
+    </form>
+    <details class="card" id="queue"><summary>Phiếu đã xác nhận gần đây</summary><ul id="saved"></ul></details>
+  </main>
+</body>
+</html>

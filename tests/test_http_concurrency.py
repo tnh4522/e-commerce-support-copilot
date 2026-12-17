@@ -1,19 +1,24 @@
 """Concurrent requests must use the same app and database as the HTTP entry point."""
 
+from __future__ import annotations
+
 import sqlite3
 import unittest
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from threading import Barrier
+from typing import TYPE_CHECKING
 from unittest.mock import patch
 
-import httpx
 from fastapi.testclient import TestClient
 
 from support_copilot.app import create_app
 from support_copilot.config import Settings
 from support_copilot.db import connect_db
+
+if TYPE_CHECKING:
+    from httpx2 import Response
 
 
 class TestHTTPConcurrency(unittest.TestCase):
@@ -28,10 +33,10 @@ class TestHTTPConcurrency(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         return f"/api/drafts/{response.json()['draft_id']}"
 
-    def post_pair(self, path: str, revision: int) -> list[httpx.Response]:
+    def post_pair(self, path: str, revision: int) -> list[Response]:
         start = Barrier(2, timeout=10)
 
-        def post() -> httpx.Response:
+        def post() -> Response:
             start.wait()
             return self.client.post(path, json={"expected_revision": revision})
 

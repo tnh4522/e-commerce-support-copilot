@@ -6,7 +6,7 @@
 
 The goal is for support staff to **approve accurate replies, create at most one handoff ticket per approved draft, and clearly know when additional lookup or escalation is needed**.
 
-The original implementation plan estimated 50–66 hours over 5–6 weeks for one developer. Weeks seven and eight cover follow-up evaluation and release preparation. The [local demo](README.md#quickstart-windows-powershell) runs offline with optional live Gemini API integration.
+The original implementation plan estimated 50–66 hours over 5–6 weeks for one developer. Weeks seven and eight cover follow-up evaluation and release preparation. The [local demo](README.md#quickstart-windows-powershell) runs offline.
 
 ## 1. Baseline Findings
 
@@ -55,7 +55,7 @@ On the English `v0.1.0-en` baseline measured with Python 3.14.5, Node 26.12.1, t
 - [x] **04 · Separate business passages from suspect notes** ([evidence.py](support_copilot/evidence.py), [providers.py](support_copilot/providers.py), [service.py](support_copilot/service.py)): keeps complete paragraphs before any suspect directive note, preserves original source ID and hash with `is_excerpt=True`, and rejects inseparable hits (`0/168` directives copied).
 
 ### Week 3 · Grounded Answer Planning & Concise Claims
-- [x] **05 · Classify requested needs and required evidence** ([answering.py](support_copilot/answering.py), [orders.py](support_copilot/orders.py), [service.py](support_copilot/service.py)): projects only requested order fields, omits negated fields from replies and Gemini prompts, distinguishes outbound vs return fees, and abstains cleanly on missing bank confirmations or unsupported topics.
+- [x] **05 · Classify requested needs and required evidence** ([answering.py](support_copilot/answering.py), [orders.py](support_copilot/orders.py), [service.py](support_copilot/service.py)): projects only requested order fields, omits negated fields from replies, distinguishes outbound vs return fees, and abstains cleanly on missing bank confirmations or unsupported topics.
 - [x] **06 · Concise claim-level citations** ([providers.py](support_copilot/providers.py), [models.py](support_copilot/models.py)): reduces median `answered` draft length by >80% (`1,374 → 253` chars on `dev`, `1,422 → 248.5` chars on `test`) while achieving 100% citation recall on all splits.
 
 ### Week 4–6 · Evaluation Hardening, Browser Suite & Verification
@@ -88,7 +88,7 @@ On the English `v0.1.0-en` baseline measured with Python 3.14.5, Node 26.12.1, t
 
 ## 5. Next Steps Beyond v0.2
 
-- Run side-by-side live comparisons (`extractive` + BM25 vs `gemini` + BM25 vs `gemini` + hybrid) using `GEMINI_API_KEY` and explicit API budget controls.
+- Fine-tune a local extractor on Vietnamese support messages and evaluate it against a rules baseline. [Extraction plan](KE_HOACH_AI.md)
 - Replace `X-Demo-Context` with real SSO/auth middleware and server-side RBAC mapping staff, store, and customer sessions.
 - Connect read/write adapters to Commerce Data Hub / ERP / helpdesk outbox queues with strict idempotency keys and `updated_at` freshness checks.
 
@@ -101,7 +101,6 @@ $env:COPILOT_PROVIDER = "extractive"
 $env:COPILOT_RETRIEVAL = "lexical"
 $env:COPILOT_BUSINESS_DATE = "2026-12-13"
 $env:COPILOT_TOP_K = "4"
-$env:GEMINI_API_KEY = ""
 $run = Join-Path "data/runtime" ("eval-" + [guid]::NewGuid().ToString("N"))
 & $python -m unittest discover -s tests -v
 node --check support_copilot/static/app.js
